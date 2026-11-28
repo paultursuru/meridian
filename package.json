@@ -37,6 +37,6 @@
     "globals": "^17.14.0",
     "typescript-eslint": "^8.73.0",
     "vitest": "^4.1.9",
-    "wrangler": "^4.86.0"
+    "wrangler": "^4.169.0"
   }
 }
