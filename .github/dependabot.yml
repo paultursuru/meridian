@@ -1,0 +1,38 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Zurich
+    # A release has a few days to be yanked before we take it: hijacked npm
+    # packages are usually caught within that window. Security fixes skip it.
+    cooldown:
+      default-days: 5
+    groups:
+      # Packages that must move together, majors included.
+      astro:
+        patterns: ["astro", "@astrojs/*"]
+      maplibre:
+        patterns: ["maplibre-gl", "@maplibre/*"]
+      lint:
+        patterns: ["eslint", "@eslint/*", "eslint-plugin-astro", "typescript-eslint", "globals"]
+      # Everything else in one PR, except majors, which come one by one.
+      minor-and-patch:
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        update-types: [minor, patch]
+
+  # No docker entry: node:22-alpine and nginx:alpine are floating tags that
+  # pick up patches on every Fly build, and a Node major is a decision of its own.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
