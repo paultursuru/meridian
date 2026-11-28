@@ -65,18 +65,16 @@ const drawerHeight = (page) =>
 
 // The gap once nothing moves. The drawer and the scrubber both get there
 // through CSS transitions (0.32s in main.css), which a loaded runner can
-// stretch past any fixed wait: a read mid-way says nothing, and polling for
-// "gap >= 0" would pass on the first read, before the drawer has grown. So
-// read until two reads in a row agree, and judge that one.
+// stretch past any fixed wait, and two equal reads in a row are no proof of
+// rest when the page skips frames between them. So wait until neither has a
+// transition left, checked two frames on so the drawer's ResizeObserver has
+// had its turn to move the scrubber.
 async function settledGap(page) {
-  let last = null;
-  await expect.poll(async () => {
-    const now = await gap(page);
-    const held = now === last;
-    last = now;
-    return held;
-  }, { message: 'drawer and scrubber at rest', intervals: [150] }).toBe(true);
-  return last;
+  await expect.poll(() => page.evaluate(() => new Promise(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(['results', 'time-scrubber']
+      .every(id => document.getElementById(id).getAnimations().length === 0))));
+  })), { message: 'drawer and scrubber at rest' }).toBe(true);
+  return gap(page);
 }
 
 // Both bottom-sheet viewports on purpose: from 900px up the drawer docks as a
