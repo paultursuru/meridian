@@ -23,7 +23,7 @@
     "astro": "^7.4.13",
     "astro-mark-don": "^0.2.1",
     "leaflet": "^1.9.4",
-    "maplibre-gl": "^5.24.0",
+    "maplibre-gl": "^6.19.0",
     "suncalc": "^1.9.0",
     "typescript": "^6.0.3",
     "tz-lookup": "^6.1.25"

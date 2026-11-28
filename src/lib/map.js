@@ -20,10 +20,15 @@ function insertMapCss(css) {
 // 278 KB gzipped, dead weight for a first view the raster tiles draw alone.
 // Dynamic so it stays out of the map chunk. Registers L.maplibreGL.
 async function loadMaplibre() {
-  const [, css] = await Promise.all([
+  const [{ setWorkerUrl }, worker, , css] = await Promise.all([
+    import('maplibre-gl'),
+    // MapLibre 6 looks for its worker next to its own module, which the
+    // bundler moves: hand it the worker Vite builds instead.
+    import('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'),
     import('@maplibre/maplibre-gl-leaflet'),
     import('maplibre-gl/dist/maplibre-gl.css?inline'),
   ]);
+  setWorkerUrl(worker.default);
   insertMapCss(css.default);
 }
 
