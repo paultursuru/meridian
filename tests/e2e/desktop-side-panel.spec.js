@@ -46,7 +46,10 @@ async function search(page, viewport) {
   await page.goto(SEARCH_URL);
   await expect(page.locator('#results')).toHaveClass(/on/, { timeout: 20_000 });
   await expect(page.locator('#time-scrubber')).toHaveClass(/on/);
-  await page.waitForTimeout(500); // the panel slides in over 0.32s
+  // The panel and the scrubber slide in over 0.32s. A fixed wait was not
+  // enough on a loaded runner, where the page's frames lag the clock.
+  await page.waitForFunction(() => ['results', 'time-scrubber']
+    .every(id => document.getElementById(id).getAnimations().length === 0));
 }
 
 test('both routes are on screen at once, with no tabs to alternate between', async ({ page }) => {
