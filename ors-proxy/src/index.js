@@ -9,7 +9,8 @@ const ALLOWED_ORIGINS = new Set([
   'http://localhost:4321', // dev Astro
 ]);
 
-const ORS = 'https://api.openrouteservice.org/v2/directions/foot-walking/geojson';
+// The old api.openrouteservice.org host now answers 410. Same key, same API.
+const ORS = 'https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson';
 const TTL = 60 * 60 * 24 * 7; // 7 jours : le réseau piéton bouge peu
 // Même durée que TTL, pour que le navigateur ne redemande pas une réponse que
 // KV a déjà. Jamais posé sur une erreur : un statut caché serait pire que
