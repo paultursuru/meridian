@@ -11,6 +11,10 @@ import markDon from 'astro-mark-don';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://meridian-way.ch',
+  // Astro 7's default ('jsx') drops the whitespace between elements on
+  // separate lines, which glued words together in the pages and their .md
+  // copies. `true` is Astro 6's lossless compression.
+  compressHTML: true,
   // Off here rather than in each machine's `astro preferences`: in CI it sat
   // over the page, took clicks meant for the app and added off-screen Tab
   // stops to the focus specs.

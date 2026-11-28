@@ -24,7 +24,10 @@ export default defineConfig({
     locale: 'fr-CH',
   },
   webServer: {
-    command: 'npm run dev -- --port 4321',
+    // Run by an AI agent, Astro 7 starts `astro dev` in the background and
+    // exits, which Playwright reads as a crash. --ignore-lock keeps it in the
+    // foreground.
+    command: 'npm run dev -- --port 4321 --ignore-lock',
     url: 'http://localhost:4321',
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
