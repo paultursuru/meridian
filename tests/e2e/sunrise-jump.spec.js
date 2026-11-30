@@ -122,12 +122,12 @@ test('the night badge and the button name the same sunrise', async ({ page }) =>
 });
 
 test('just after the official sunrise it is day, all in shade, with the low-sun note', async ({ page }) => {
-  // Official sunrise 06:30 here; at 06:32 the sun's centre is still below 0°.
-  await search(page, '2026-08-13T06:32');
+  // Official sunrise 06:29 here; at 06:30 the sun's centre is still below 0°.
+  await search(page, '2026-08-13T06:30');
   await expect(page.locator('#time-scrubber')).toHaveClass(/on/, { timeout: 20_000 });
 
   await expect(page.locator('#night-note')).not.toHaveClass(/on/);
   await expect(page.locator('#grazing-sun-note')).toHaveClass(/on/);
   await expect(page.locator('#map-sun-info')).toHaveClass(/\bday\b/);
-  await expect(page.locator('#scrubber-min')).toHaveText('lever 06:30');
+  await expect(page.locator('#scrubber-min')).toHaveText('lever 06:29');
 });
