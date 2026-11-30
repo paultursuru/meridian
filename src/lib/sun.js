@@ -1,18 +1,19 @@
-import SunCalc from 'suncalc';
+import { getPosition, getTimes } from 'suncalc';
 
-// Returns { azDeg, altDeg } in compass degrees (N=0 clockwise)
+// Returns { azDeg, altDeg } in compass degrees (N=0 clockwise). SunCalc gives
+// both in degrees already, the altitude corrected for refraction: the sun the
+// shadows actually follow.
 export function getSun(date, lat, lng) {
-  const pos = SunCalc.getPosition(date, lat, lng);
-  // SunCalc azimuth: from south, clockwise → add 180° for from-north-clockwise
-  const azDeg  = (pos.azimuth * 180 / Math.PI + 180 + 360) % 360;
-  const altDeg = pos.altitude * 180 / Math.PI;
-  return { azDeg, altDeg };
+  const { azimuth, altitude } = getPosition(date, lat, lng);
+  return { azDeg: azimuth, altDeg: altitude };
 }
 
-// Sunrise/sunset for the day of `date` at (lat, lng).
+// Sunrise/sunset for the day of `date` at (lat, lng). SunCalc returns null
+// when the sun never crosses the horizon; an Invalid Date keeps that case on
+// the callers' isNaN checks.
 export function getSunTimes(date, lat, lng) {
-  const { sunrise, sunset } = SunCalc.getTimes(date, lat, lng);
-  return { sunrise, sunset };
+  const { sunrise, sunset } = getTimes(date, lat, lng);
+  return { sunrise: sunrise ?? new Date(NaN), sunset: sunset ?? new Date(NaN) };
 }
 
 // The app reads and writes whole minutes: the minute that holds the official

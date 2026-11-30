@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import SunCalc from 'suncalc';
+import { getTimes } from 'suncalc';
 import { getSun, isNight, nextSunriseAfter, makeSunSampler, isGrazingSun, GRAZING_SUN_DEG, isEclipseWindow, ECLIPSE_2026 } from '../src/lib/sun.js';
 
 // Lausanne — a fixed location for deterministic results.
@@ -7,14 +7,14 @@ const LAT = 46.52, LNG = 6.63;
 
 describe('getSun', () => {
   it('places the sun due south (~180°) and above the horizon at solar noon (N hemisphere)', () => {
-    const noon = SunCalc.getTimes(new Date('2026-06-21T00:00:00Z'), LAT, LNG).solarNoon;
+    const noon = getTimes(new Date('2026-06-21T00:00:00Z'), LAT, LNG).solarNoon;
     const { azDeg, altDeg } = getSun(noon, LAT, LNG);
     expect(Math.abs(azDeg - 180)).toBeLessThan(1); // within ~1° of due south
     expect(altDeg).toBeGreaterThan(0);
   });
 
   it('reports the sun below the horizon at night (nadir)', () => {
-    const nadir = SunCalc.getTimes(new Date('2026-06-21T00:00:00Z'), LAT, LNG).nadir;
+    const nadir = getTimes(new Date('2026-06-21T00:00:00Z'), LAT, LNG).nadir;
     const { altDeg } = getSun(nadir, LAT, LNG);
     expect(altDeg).toBeLessThan(0);
   });
@@ -47,7 +47,7 @@ describe('nextSunriseAfter', () => {
   it('lands on the minute of the official sunrise, the first one that is day', () => {
     const night = new Date('2026-03-10T01:00:00Z');
     const sunrise = nextSunriseAfter(night, LAT, LNG);
-    const official = SunCalc.getTimes(sunrise, LAT, LNG).sunrise;
+    const official = getTimes(sunrise, LAT, LNG).sunrise;
     expect(sunrise.getTime() % 60_000).toBe(0);
     expect(official - sunrise).toBeGreaterThanOrEqual(0);
     expect(official - sunrise).toBeLessThan(60_000);
@@ -57,25 +57,25 @@ describe('nextSunriseAfter', () => {
 });
 
 describe('isNight', () => {
-  // 2026-11-10 in Lausanne: official sunrise 07:29:03, sunset 17:08:23 (CET).
+  // 2026-11-10 in Lausanne: official sunrise 07:28:02, sunset 17:06:13 (CET).
   const at = (hm) => new Date(`2026-11-10T${hm}:00+01:00`);
 
   it('is night before the official sunrise and after the official sunset', () => {
     expect(isNight(at('04:00'), LAT, LNG)).toBe(true);
-    expect(isNight(at('07:28'), LAT, LNG)).toBe(true);
-    expect(isNight(at('17:09'), LAT, LNG)).toBe(true);
+    expect(isNight(at('07:27'), LAT, LNG)).toBe(true);
+    expect(isNight(at('17:07'), LAT, LNG)).toBe(true);
     expect(isNight(at('23:00'), LAT, LNG)).toBe(true);
   });
 
   it('counts the minutes of the official sunrise and sunset as day', () => {
-    expect(isNight(at('07:29'), LAT, LNG)).toBe(false);
+    expect(isNight(at('07:28'), LAT, LNG)).toBe(false);
     expect(isNight(at('12:00'), LAT, LNG)).toBe(false);
-    expect(isNight(at('17:08'), LAT, LNG)).toBe(false);
+    expect(isNight(at('17:06'), LAT, LNG)).toBe(false);
   });
 
   it('is day while the sun has risen but its centre is still below the horizon', () => {
-    expect(getSun(at('07:31'), LAT, LNG).altDeg).toBeLessThan(0);
-    expect(isNight(at('07:31'), LAT, LNG)).toBe(false);
+    expect(getSun(at('07:29'), LAT, LNG).altDeg).toBeLessThan(0);
+    expect(isNight(at('07:29'), LAT, LNG)).toBe(false);
   });
 
   it('falls back to the altitude in the polar night and the polar day', () => {
