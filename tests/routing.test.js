@@ -156,10 +156,18 @@ describe('buildRoutes error codes', () => {
     await assertion;
   });
 
-  it('still codes a non-retryable status as ROUTE_FAILED', async () => {
-    mockOrs(400);
+  it.each([400, 404])('codes a %i, which blames the points, as ROUTE_FAILED', async (status) => {
+    mockOrs(status);
     await expect(buildRoutes(LAUSANNE, RENENS, () => {}))
       .rejects.toMatchObject({ code: 'ROUTE_FAILED' });
+  });
+
+  it.each([401, 403, 410, 500, 522])('codes a %i as ROUTING_UNAVAILABLE at once', async (status) => {
+    let calls = 0;
+    globalThis.fetch = async () => { calls++; return { ok: false, status, json: async () => ({}) }; };
+    await expect(buildRoutes(LAUSANNE, RENENS, () => {}))
+      .rejects.toMatchObject({ code: 'ROUTING_UNAVAILABLE', message: `ORS ${status}` });
+    expect(calls).toBe(1);
   });
 
   it('keeps the status in the message for the console and Sentry', async () => {
