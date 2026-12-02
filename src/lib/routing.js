@@ -16,6 +16,10 @@ const WALK_MS   = 5 / 3.6;
 // 502 is nginx failing to reach the Worker it relays to.
 const RETRYABLE  = new Set([429, 502, 503, 504]);
 const BACKOFF_MS = [1000, 3000];
+// The only statuses that blame the points asked for: ORS answers 404 for a
+// point off the walkable network. Any other (401, 410, 500, a Cloudflare 52x)
+// is the service failing, with addresses that were fine.
+const POINT_ERRORS = new Set([400, 404]);
 // ORS can stop answering without ever failing: unbounded, the search then sat
 // on its routing status for good. No retry after it, which would only triple
 // the wait.
@@ -39,11 +43,11 @@ function routeFailedError(status) {
   return err;
 }
 
-// Retries exhausted on a retryable status (503/504): the service is down, the
-// request was fine. Not ROUTE_FAILED, whose message tells the user to try more
-// precise addresses — here the addresses were never the problem.
-function routingUnavailableError(status) {
-  const err = new Error(`ORS ${status} after retries`);
+// The service is down, the request was fine: retries exhausted, or a status
+// outside POINT_ERRORS. Not ROUTE_FAILED, whose message tells the user to try
+// more precise addresses, when the addresses were never the problem.
+function routingUnavailableError(status, retried) {
+  const err = new Error(retried ? `ORS ${status} after retries` : `ORS ${status}`);
   err.code = 'ROUTING_UNAVAILABLE';
   return err;
 }
@@ -123,7 +127,11 @@ async function orsPost(body) {
         signal: AbortSignal.timeout(ORS_TIMEOUT_MS),
       });
       if (RETRYABLE.has(r.status)) { lastStatus = r.status; continue; }
-      if (!r.ok) throw routeFailedError(r.status);
+      if (!r.ok) {
+        throw POINT_ERRORS.has(r.status)
+          ? routeFailedError(r.status)
+          : routingUnavailableError(r.status, false);
+      }
       d = await r.json();
     } catch (err) {
       if (err?.name === 'TimeoutError') throw routingTimeoutError();
@@ -132,7 +140,7 @@ async function orsPost(body) {
     return parseFeatures(d.features || []);
   }
   if (lastStatus === 429) throw rateLimitError();
-  throw routingUnavailableError(lastStatus);
+  throw routingUnavailableError(lastStatus, true);
 }
 
 async function orsAlts(start, end) {

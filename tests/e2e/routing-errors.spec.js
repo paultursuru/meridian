@@ -100,6 +100,19 @@ test('un statut ORS non géré donne un message traduit, pas "ORS 400"', async (
   await expect(toast).not.toHaveText(/ORS|400/);
 });
 
+test('an ORS server error says the service is down, not that the addresses are wrong', async ({ page }) => {
+  await mockUpstreams(page, { orsStatus: 500 });
+  await page.goto('/en/');
+  await waitForApp(page);
+
+  await search(page, 'lausanne gare', 'renens');
+
+  const toast = page.locator('#toast');
+  await expect(toast).toHaveClass(/\bon\b/);
+  await expect(toast).toHaveText(/routing service is not responding/i);
+  await expect(toast).not.toHaveText(/precise addresses/i);
+});
+
 test('un trajet normal n\'est pas affecté par le garde-fou', async ({ page }) => {
   await mockUpstreams(page);
   await page.goto('/en/');
