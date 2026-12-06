@@ -5,7 +5,7 @@ interface Props {
   lang: Lang;
   allLangs?: boolean; // true = render all 4 panes (for the drawer), false = only current lang (for the page)
   // The about page has no other title, so the pane carries its h1. In the
-  // drawer it stays an h2: the app's h1 is the header logo.
+  // drawer it stays an h2, under the app page's own h1.
   heading?: 'h1' | 'h2';
   // A plain title instead of the wordmark: the about page already shows the
   // wordmark in its nav, as every page outside the app does.

@@ -37,3 +37,14 @@ test('no language carries another one\'s feature list', async ({ page }) => {
   }
   expect(features.size).toBe(PATHS.length * 3);
 });
+
+test('the site name carries the misspelling people search for', async ({ page }) => {
+  await stubUpstreams(page);
+  await page.goto('/');
+  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const site = blocks.map(text => JSON.parse(text)).find(data => data['@type'] === 'WebSite');
+
+  expect(site.name).toBe('MeridianWay');
+  expect(site.alternateName).toContain('Meridan Way');
+  expect(site.sameAs).toContain('https://github.com/paultursuru/meridian');
+});

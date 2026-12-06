@@ -15,8 +15,9 @@ export function langUrl(lang: Lang, page = ''): string {
 
 export const translations = {
   fr: {
-    title: 'MeridianWay : Navigation solaire',
-    meta_description: 'Choisissez votre itinéraire selon l\'ensoleillement : deux chemins proposés, l\'un au soleil, l\'autre à l\'ombre.',
+    title: 'Itinéraires à pied au soleil ou à l\'ombre en Suisse : MeridianWay',
+    meta_description: 'Deux itinéraires à pied entre les mêmes points : l\'un au soleil, l\'autre à l\'ombre, au jour et à l\'heure choisis. Ombres calculées avec les hauteurs de bâtiments swisstopo. Gratuit.',
+    app_heading: 'Itinéraires à pied au soleil ou à l\'ombre en Suisse',
     feature_routes: 'Calcul d\'itinéraire piéton au soleil ou à l\'ombre',
     feature_shadows: 'Analyse de la position du soleil et des ombres portées par les bâtiments',
     feature_data: 'Données swisstopo en Suisse, OpenStreetMap ailleurs',
@@ -149,8 +150,9 @@ export const translations = {
     install_banner_btn: 'Installer',
   },
   de: {
-    title: 'MeridianWay : Sonnennavigation',
-    meta_description: 'Wählen Sie Ihre Route je nach Sonneneinstrahlung: Es stehen zwei Wege zur Auswahl, einer in der Sonne, der andere im Schatten.',
+    title: 'Sonnige oder schattige Fusswege in der Schweiz : MeridianWay',
+    meta_description: 'Zwei Fusswege zwischen denselben Punkten: einer in der Sonne, der andere im Schatten, zu Datum und Uhrzeit Ihrer Wahl. Schatten aus den Gebäudehöhen von swisstopo. Kostenlos.',
+    app_heading: 'Sonnige oder schattige Fusswege in der Schweiz',
     feature_routes: 'Berechnung von Fussgängerrouten in der Sonne oder im Schatten',
     feature_shadows: 'Analyse des Sonnenstands und des Schattenwurfs der Gebäude',
     feature_data: 'swisstopo-Daten in der Schweiz, OpenStreetMap anderswo',
@@ -283,8 +285,9 @@ export const translations = {
     install_banner_btn: 'Installieren',
   },
   it: {
-    title: 'MeridianWay : Navigazione solare',
-    meta_description: 'Scegliete il vostro percorso in base all\'esposizione al sole: sono disponibili due sentieri, uno al sole e l\'altro all\'ombra.',
+    title: 'Percorsi a piedi al sole o all\'ombra in Svizzera : MeridianWay',
+    meta_description: 'Due percorsi a piedi tra gli stessi punti: uno al sole, l\'altro all\'ombra, nel giorno e all\'ora che scegliete. Ombre calcolate con le altezze degli edifici swisstopo. Gratuito.',
+    app_heading: 'Percorsi a piedi al sole o all\'ombra in Svizzera',
     feature_routes: 'Calcolo di percorsi pedonali al sole o all\'ombra',
     feature_shadows: 'Analisi della posizione del sole e delle ombre proiettate dagli edifici',
     feature_data: 'Dati swisstopo in Svizzera, OpenStreetMap altrove',
@@ -417,8 +420,9 @@ export const translations = {
     install_banner_btn: 'Installa',
   },
   en: {
-    title: 'MeridianWay : Solar navigation',
-    meta_description: 'Choose your route based on the amount of sunlight: there are two paths to choose from, one in the sun and the other in the shade.',
+    title: 'Sunny or shady walking routes in Switzerland : MeridianWay',
+    meta_description: 'Two walking routes between the same points: one in the sun, the other in the shade, at the date and time you choose. Shadows from swisstopo building heights. Free.',
+    app_heading: 'Sunny or shady walking routes in Switzerland',
     feature_routes: 'Walking route planning in the sun or in the shade',
     feature_shadows: 'Analysis of the sun\'s position and the shadows cast by buildings',
     feature_data: 'swisstopo data in Switzerland, OpenStreetMap elsewhere',
@@ -551,8 +555,9 @@ export const translations = {
     install_banner_btn: 'Install',
   },
   rm: {
-    title: 'MeridianWay: navigaziun solara',
-    meta_description: 'Tscherni tia ruta tut tenor la glisch dal sulegl: duas vias proponidas, ina en il sulegl e l’autra en la sumbriva.',
+    title: 'Rutas a pe en il sulegl u en la sumbriva en Svizra: MeridianWay',
+    meta_description: 'Duas rutas a pe tranter ils medems puncts: ina en il sulegl, l’autra en la sumbriva, a la data ed a l’ura che ti tschernas. Sumbrivas calculadas cun las autezzas dals edifizis da swisstopo. Gratuit.',
+    app_heading: 'Rutas a pe en il sulegl u en la sumbriva en Svizra',
     feature_routes: 'Calculaziun da rutas a pe en il sulegl u en la sumbriva',
     feature_shadows: 'Analisa da la posiziun dal sulegl e da la sumbriva dals edifizis',
     feature_data: 'Datas da swisstopo en Svizra, OpenStreetMap autrnua',
