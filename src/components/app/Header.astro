@@ -8,12 +8,15 @@ interface Props {
 const { lang } = Astro.props;
 const t = translations[lang];
 ---
+<!-- The page's heading says what the app does; the wordmark is just a link.
+     Outside #header, which markDon strips from the .md copies. -->
+<h1 class="sr-only">{t.app_heading}</h1>
 <div id="header">
-  <h1>
+  <div id="header-logo">
     <a href={langPath(lang)}>
       <span class="meri">Meridian</span><span class="way">Way</span>
     </a>
-  </h1>
+  </div>
   <div id="header-right">
     <!-- The other languages open to the left of the button, over the space
          between it and the logo (langMenu.ts). -->

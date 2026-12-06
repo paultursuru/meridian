@@ -25,10 +25,10 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
   z-index: 1000;
   flex-shrink: 0;
 }
-#header h1 { font-size: 1.3rem; font-weight: 700; color: #d8dbc8; letter-spacing: -0.5px; font-family: 'BricolageGrotesqueMedium'; flex-shrink: 0; }
-#header h1 a { text-decoration: none; }
-#header h1 .meri { color: #f0f2a0; }
-#header h1 .way  { color: #e8c8f0; font-style: italic; }
+#header-logo { font-size: 1.3rem; font-weight: 700; color: #d8dbc8; letter-spacing: -0.5px; font-family: 'BricolageGrotesqueMedium'; flex-shrink: 0; }
+#header-logo a { text-decoration: none; }
+#header-logo .meri { color: #f0f2a0; }
+#header-logo .way  { color: #e8c8f0; font-style: italic; }
 #header-right { margin-left: auto; display: flex; align-items: center; justify-content: end; gap: 12px; min-width: 0; }
 
 #app-description {
@@ -93,7 +93,7 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
 }
 #app-description-close:hover { color: #d8dbc8; background: rgba(240,242,160,0.08); }
 @media (max-width: 600px) {
-  #header h1 { font-size: 1rem; }
+  #header-logo { font-size: 1rem; }
   /* The two buttons' 44px tap squares side by side, with a pixel to spare. */
   #header-right { gap: 14px; }
   #app-description-arrow { width: 24px; }

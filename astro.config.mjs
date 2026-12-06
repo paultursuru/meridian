@@ -57,6 +57,8 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
+      // The privacy pages are noindex: listing them contradicts that.
+      filter: (page) => !page.endsWith('/privacy/'),
       i18n: {
         defaultLocale: 'fr',
         locales: {

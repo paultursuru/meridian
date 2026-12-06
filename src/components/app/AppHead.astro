@@ -38,13 +38,15 @@ const t = translations[lang];
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content={t.og_image_alt} />
 <meta name="twitter:card" content="summary_large_image" />
-{/* Google takes the site name shown in results from WebSite on the home page */}
+{/* Google takes the site name shown in results from WebSite on the home page.
+    It may show an alternateName instead: real names only, no typos or keywords. */}
 <script is:inline type="application/ld+json" set:html={JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "MeridianWay",
   "alternateName": ["Meridian Way", "meridian-way.ch"],
-  "url": "https://meridian-way.ch/"
+  "url": "https://meridian-way.ch/",
+  "sameAs": ["https://github.com/paultursuru/meridian"]
 })} />
 {/* Each language's page describes the app in that language; inLanguage lists all five */}
 <script is:inline type="application/ld+json" set:html={JSON.stringify({

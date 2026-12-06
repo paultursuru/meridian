@@ -51,7 +51,7 @@ for (const path of ['/', '/en/', '/de/', '/it/', '/rm/']) {
   test(`the logo on ${path} links to ${path}`, async ({ page }) => {
     await stubUpstreams(page);
     await page.goto(path);
-    await expect(page.locator('#header h1 a')).toHaveAttribute('href', path);
+    await expect(page.locator('#header-logo a')).toHaveAttribute('href', path);
   });
 }
 
