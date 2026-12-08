@@ -47,11 +47,11 @@ export const stations: Station[] = [
     pisteWinter: 420,
     paragraphs: [
       {
-        fr: 'Le 21 décembre, Berneuse et la Tour d\'Aï reçoivent presque toute la durée du jour : le relief autour ne leur prend presque rien. Au village, le ciel est dégagé vers le sud et le sud-ouest. Le relief à l\'est et au sud-est retient le soleil du matin, qui arrive vers 9 h 25, une heure après les sommets.',
+        fr: 'Le 21 décembre, la Berneuse et la Tour d\'Aï profitent presque de toute la journée : les sommets ont l\'horizon largement dégagé. Au village, le soleil apparaît vers 9 h 25, environ une heure après les pistes d\'altitude, car le relief à l\'est et au sud-est retarde sa venue.',
         en: 'On 21 December, Berneuse and the Tour d\'Aï get almost the whole length of the day: the terrain around them takes almost nothing away. The village has an open sky to the south and south-west. Higher ground to the east and south-east holds back the morning sun, which arrives around 09:25, an hour after the summits.',
       },
       {
-        fr: 'Toutes les pistes ne sont pas aussi bien servies : un point de piste sur dix reçoit environ 3 h 50 de soleil ou moins le 21 décembre.',
+        fr: 'Le domaine n\'est toutefois pas uniforme : le 21 décembre, 10 % des points de piste reçoivent environ 3 h 50 de soleil ou moins.',
         en: 'Not every piste does as well: one piste point in ten gets about 3 h 50 of sun or less on 21 December.',
       },
     ],
@@ -69,11 +69,11 @@ export const stations: Station[] = [
     pisteWinter: 385,
     paragraphs: [
       {
-        fr: 'Aux Mosses, la différence se joue à l\'arrivée du soleil plus qu\'à son coucher. Le relief au sud-est, du côté du Pic Chaussy, monte à une vingtaine de degrés au-dessus de l\'horizon : le 21 décembre, le bas du domaine n\'a le soleil qu\'à 11 h 05 et le village à 11 h 30, alors que le haut l\'a dès 9 h.',
+        fr: 'Aux Mosses, c\'est surtout le début de la journée qui fait la différence. Vers le Pic Chaussy, le relief au sud-est monte à une vingtaine de degrés : le 21 décembre, le soleil n\'atteint le bas du domaine qu\'à 11 h 05 et le village à 11 h 30, tandis que le haut est éclairé dès 9 h.',
         en: 'At Les Mosses, the difference lies in when the sun arrives more than when it leaves. The terrain to the south-east, towards the Pic Chaussy, rises about twenty degrees above the horizon: on 21 December, the bottom of the ski area only gets the sun at 11:05 and the village at 11:30, while the top has it from 09:00.',
       },
       {
-        fr: 'Le 15 février, l\'écart entre le bas et le haut du domaine se réduit à environ une heure.',
+        fr: 'Le 15 février, l\'écart entre le bas et le haut du domaine n\'est plus que d\'environ une heure.',
         en: 'By 15 February, the gap between the bottom and the top of the area is down to about an hour.',
       },
     ],
@@ -91,11 +91,11 @@ export const stations: Station[] = [
     pisteWinter: 425,
     paragraphs: [
       {
-        fr: 'La plupart des pistes sont bien exposées, mais c\'est le domaine où elles diffèrent le plus, à part Glacier 3000. Le 21 décembre, un point de piste sur dix reçoit environ 1 h 35 de soleil ou moins, un sur dix environ 7 h 35 ou plus : le choix de la piste compte autant que celui de la station.',
+        fr: 'La plupart des pistes sont bien exposées, mais, avec Glacier 3000, c\'est le domaine où l\'écart entre les pistes est le plus marqué. Le 21 décembre, 10 % des points de piste reçoivent environ 1 h 35 de soleil ou moins, tandis que 10 % en reçoivent 7 h 35 ou plus : ici, le choix de la piste compte presque autant que celui de la station.',
         en: 'Most pistes are well exposed, but apart from Glacier 3000 this is the area where they differ the most. On 21 December, one piste point in ten gets about 1 h 35 of sun or less, and one in ten about 7 h 35 or more: which piste you pick matters as much as which resort.',
       },
       {
-        fr: 'Au départ de la télécabine de Villars, le relief à l\'est retient le soleil jusque vers 9 h 20. Gryon fait partie du même domaine ; le soleil dans le village de Gryon n\'a pas été calculé.',
+        fr: 'Au départ de la télécabine de Villars, le relief à l\'est repousse l\'arrivée du soleil vers 9 h 20. Gryon appartient au même domaine, mais l\'ensoleillement de son village n\'a pas été calculé ici.',
         en: 'At the Villars gondola base, higher ground to the east holds the sun back until about 09:20. Gryon belongs to the same ski area; the sun in Gryon village itself has not been computed.',
       },
     ],
@@ -113,11 +113,11 @@ export const stations: Station[] = [
     pisteWinter: 265,
     paragraphs: [
       {
-        fr: 'Sur le domaine, il faut monter pour trouver le soleil en décembre. Le haut, au Meilleret, a près de 7 h le 21. À mi-hauteur il en reste environ la moitié, et le point de piste le plus bas n\'en reçoit pas du tout.',
+        fr: 'Aux Diablerets, mieux vaut prendre de l\'altitude en décembre. Le sommet du Meilleret reçoit près de 7 h de soleil le 21, contre environ la moitié à mi-hauteur ; au point le plus bas des pistes, il n\'y en a pas du tout.',
         en: 'On the slopes, you have to go up to find the sun in December. The top, at Meilleret, gets close to 7 h on the 21st. Mid-slope has about half of that, and the lowest piste point gets none at all.',
       },
       {
-        fr: 'Le village est à l\'ombre une bonne partie de la journée. Le 21 décembre, le relief monte à environ 17° vers le sud alors que le soleil de midi ne dépasse pas 20° : la lumière arrive vers 11 h 05 et s\'en va vers 14 h 30, soit 3 h 20 de soleil. Le 15 février, le village en a déjà près du double.',
+        fr: 'Le village reste lui aussi à l\'ombre pendant une bonne partie de la journée. Le 21 décembre, le relief au sud monte à environ 17°, alors que le soleil de midi ne dépasse pas 20° : la lumière arrive vers 11 h 05 et disparaît vers 14 h 30, soit 3 h 20 au total. Le 15 février, le village en reçoit déjà presque deux fois plus.',
         en: 'The village itself is in shade for much of the day. On 21 December, the terrain to the south rises to about 17° while the midday sun does not climb above 20°: light arrives around 11:05 and leaves around 14:30, for 3 h 20 of sun. By 15 February, the village already has nearly twice as much.',
       },
     ],
@@ -134,11 +134,11 @@ export const stations: Station[] = [
     pisteWinter: 135,
     paragraphs: [
       {
-        fr: 'À Glacier 3000, c\'est l\'exposition qui décide, pas l\'altitude. En haut, au Scex Rouge, le soleil brille du lever au coucher. À 2\'500 m, dans la combe orientée au nord, le relief monte à une quarantaine de degrés vers le sud : aucun soleil direct de décembre à février.',
+        fr: 'À Glacier 3000, l\'orientation compte davantage que l\'altitude. Au Scex Rouge, le soleil est présent du lever au coucher. À 2\'500 m, dans la combe tournée vers le nord, la pente au sud monte à une quarantaine de degrés : aucun soleil direct n\'y passe de décembre à février.',
         en: 'At Glacier 3000, exposure decides, not altitude. At the top, on the Scex Rouge, the sun shines from sunrise to sunset. At 2,500 m, in the north-facing combe, the terrain rises about forty degrees to the south: no direct sun from December to February.',
       },
       {
-        fr: 'Selon la piste, comptez donc entre 0 et plus de 8 heures de soleil en décembre.',
+        fr: 'En décembre, selon la piste, on passe donc de zéro à plus de 8 h de soleil.',
         en: 'Depending on the piste, expect anything from 0 to more than 8 hours of sun in December.',
       },
     ],
@@ -155,28 +155,28 @@ export const faq: Faq[] = [
   {
     q: { fr: 'Quelle station vaudoise a le plus de soleil en décembre ?', en: 'Which ski resort in Vaud gets the most sun in December?' },
     a: {
-      fr: 'Cela dépend de l\'endroit plus que de la station. Le 21 décembre, le Scex Rouge à Glacier 3000, la Berneuse et la Tour d\'Aï à Leysin ont plus de 8 h de soleil possible, presque toute la durée du jour. Sur l\'ensemble des pistes ce jour-là, Villars-Gryon et Leysin sont proches, avec une médiane d\'un peu plus de 6 h.',
+      fr: 'Le meilleur endroit compte davantage que le nom de la station. Le 21 décembre, le Scex Rouge à Glacier 3000 ainsi que la Berneuse et la Tour d\'Aï à Leysin dépassent 8 h de soleil possible, presque toute la durée du jour. En regardant toutes les pistes, Leysin et Villars-Gryon restent proches, avec une médiane légèrement supérieure à 6 h.',
       en: 'It depends on the spot more than on the resort. On 21 December, the Scex Rouge at Glacier 3000 and Berneuse and the Tour d\'Aï at Leysin have more than 8 h of possible sun, almost the whole length of the day. Across all pistes that day, Villars-Gryon and Leysin are close, with a median of a little over 6 h.',
     },
   },
   {
     q: { fr: 'Pourquoi Les Diablerets est à l\'ombre l\'après-midi en hiver ?', en: 'Why is Les Diablerets in the shade on winter afternoons?' },
     a: {
-      fr: 'À cause du relief qui entoure le village. Le soleil de décembre monte peu : après 14 h 30, il passe derrière les pentes au sud-ouest. Le matin aussi, il n\'arrive que vers 11 h 05.',
+      fr: 'Le village est entouré de relief et le soleil de décembre reste bas. Le matin, il n\'apparaît que vers 11 h 05 ; l\'après-midi, il passe derrière les pentes au sud-ouest dès 14 h 30.',
       en: 'Because of the terrain around the village. The December sun stays low: after 14:30 it drops behind the slopes to the south-west. In the morning too, it only arrives around 11:05.',
     },
   },
   {
     q: { fr: 'Soleil possible ou soleil réel ?', en: 'Possible sun or actual sun?' },
     a: {
-      fr: 'Soleil possible : le temps pendant lequel le relief laisse passer le soleil, par ciel dégagé. Les nuages et le brouillard ne sont pas comptés, les arbres et les bâtiments non plus. Le soleil réel est égal ou inférieur à ces chiffres.',
+      fr: 'Le soleil possible correspond au temps pendant lequel le relief laisse passer la lumière, par ciel dégagé. Les nuages, le brouillard, les arbres et les bâtiments ne sont pas comptés. Le soleil réellement reçu sera donc égal ou inférieur à ces chiffres.',
       en: 'Possible sun: how long the terrain lets the sun through under a clear sky. Clouds and fog are not counted, nor are trees and buildings. The sun you actually get is equal to these figures or less.',
     },
   },
   {
     q: { fr: 'Ces stations sont-elles dans le Magic Pass ?', en: 'Are these resorts on the Magic Pass?' },
     a: {
-      fr: 'Oui, les cinq domaines de cette page y sont : Leysin, Les Mosses, Villars-Gryon, Les Diablerets et Glacier 3000, au 7 décembre 2026. Les conditions d\'accès sont à vérifier sur le site du Magic Pass.',
+      fr: 'Oui, au 7 décembre 2026, les cinq domaines présentés ici en font partie : Leysin, Les Mosses, Villars-Gryon, Les Diablerets et Glacier 3000. Vérifiez les conditions d\'accès directement sur le site du Magic Pass.',
       en: 'Yes, all five areas on this page are: Leysin, Les Mosses, Villars-Gryon, Les Diablerets and Glacier 3000, as of 7 December 2026. Check the terms on the Magic Pass website.',
     },
   },
