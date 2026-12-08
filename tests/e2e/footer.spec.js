@@ -43,11 +43,26 @@ test('the app drawer has the same footer, every item a link', async ({ page }) =
   await expect(footer.locator('[aria-current]')).toHaveCount(0);
 });
 
+test('/en/ski/ names itself in the English footer', async ({ page }) => {
+  await stubUpstreams(page);
+  await page.goto('/en/ski/');
+  const footer = page.locator('.site-footer');
+  await expect(footer.locator('[aria-current="page"]')).toHaveText('Skiing in the sun');
+  await expect(footer.getByRole('link', { name: 'Skiing in the sun' })).toHaveCount(0);
+});
+
+test('the other languages have no ski link', async ({ page }) => {
+  await stubUpstreams(page);
+  await page.goto('/de/privacy/');
+  await expect(page.locator('.site-footer a[href*="ski"]')).toHaveCount(0);
+});
+
 test('a translated page lists only its own pages, with no stray separators', async ({ page }) => {
   await stubUpstreams(page);
   await page.goto('/en/privacy/');
   const footer = page.locator('.site-footer');
-  expect(await items(footer)).toEqual(['About', 'Privacy']);
+  expect(await items(footer)).toEqual(['About', 'Privacy', 'Skiing in the sun']);
+  await expect(footer.getByRole('link', { name: 'Skiing in the sun' })).toHaveAttribute('href', '/en/ski/');
   // No dash or dot written between links: on a phone they ended up alone at a line end.
   expect(await footer.locator('ul').innerText()).not.toMatch(/(^|\s)[-·](\s|$)/);
 });
