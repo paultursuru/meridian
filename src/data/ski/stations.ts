@@ -95,8 +95,8 @@ export const stations: Station[] = [
         en: 'Most pistes are well exposed, but apart from Glacier 3000 this is the area where they differ the most. On 21 December, one piste point in ten gets about 1 h 35 of sun or less, and one in ten about 7 h 35 or more: which piste you pick matters as much as which resort.',
       },
       {
-        fr: 'Au départ de la télécabine de Villars, le relief à l\'est repousse l\'arrivée du soleil vers 9 h 20. Gryon appartient au même domaine, mais l\'ensoleillement de son village n\'a pas été calculé ici.',
-        en: 'At the Villars gondola base, higher ground to the east holds the sun back until about 09:20. Gryon belongs to the same ski area; the sun in Gryon village itself has not been computed.',
+        fr: 'Au départ de la télécabine de Villars, le relief au sud-est repousse l\'arrivée du soleil vers 9 h 20. Gryon appartient au même domaine, mais l\'ensoleillement de son village n\'a pas été calculé ici.',
+        en: 'At the Villars gondola base, higher ground to the south-east holds the sun back until about 09:20. Gryon belongs to the same ski area; the sun in Gryon village itself has not been computed.',
       },
     ],
     site: 'https://www.alpesvaudoises.ch/fr/Z12/villars/destination-villars',

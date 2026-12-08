@@ -13,6 +13,15 @@ const norm = text => text.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 
 const RESORTS = ['Leysin', 'Les Mosses', 'Villars-Gryon', 'Les Diablerets', 'Glacier 3000'];
 
+test('/ski/ contracts the article of the plural resort names', async ({ page }) => {
+  await stubUpstreams(page);
+  await page.goto('/ski/');
+  const text = norm(await page.locator('main').textContent());
+  expect(text).not.toMatch(/(^|\s)(à|de) Les /);
+  expect(text).toContain('en hiver aux Mosses');
+  expect(text).toContain('site officiel des Diablerets');
+});
+
 for (const path of ['/ski/', '/en/ski/']) {
   test.describe(path, () => {
     test.beforeEach(async ({ page }) => {

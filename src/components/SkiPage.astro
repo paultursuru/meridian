@@ -17,6 +17,10 @@ const { lang } = Astro.props;
 const fr = lang === 'fr';
 const typo = (text: string) => (fr ? frTypo(text) : text);
 
+// "à Les Mosses" and "de Les Mosses" contract in French: aux, des.
+const withArticle = (name: string, plain: string, contracted: string) =>
+  name.startsWith('Les ') ? `${contracted} ${name.slice(4)}` : `${plain} ${name}`;
+
 const t = {
   fr: {
     metaTitle: 'Où skier au soleil dans le canton de Vaud ? | MeridianWay',
@@ -30,12 +34,12 @@ const t = {
     lightColumn: 'Le 21 décembre : de la première à la dernière heure de soleil',
     noLight: 'aucun soleil direct',
     varies: 'variable selon la piste',
-    caption: (name: string) => `Soleil possible en hiver à ${name}`,
+    caption: (name: string) => `Soleil possible en hiver ${withArticle(name, 'à', 'aux')}`,
     median: 'Toutes les pistes (médiane)',
     none: 'aucun',
     lightRange: (from: string, to: string) => `de ${from} à ${to}`,
     trainLabel: 'Accès en train :',
-    siteLink: (name: string) => `Neige, remontées et tarifs sur le site officiel de ${name}`,
+    siteLink: (name: string) => `Neige, remontées et tarifs sur le site officiel ${withArticle(name, 'de', 'des')}`,
     methodHeading: 'D’où viennent ces chiffres ?',
     method: [
       `Pour chaque point, nous avons regardé l'horizon jusqu'à 15 km à partir du modèle de terrain swissALTI3D de swisstopo. La course du soleil est recalculée toutes les cinq minutes, en heure d'hiver ; les pistes et les remontées viennent d'OpenStreetMap.`,
