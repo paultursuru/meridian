@@ -17,9 +17,9 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/sitemap": "^3.7.7",
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",
-    "@sentry/astro": "^11.17.0",
+    "@sentry/astro": "^11.23.0",
     "astro": "^7.4.14",
     "astro-mark-don": "^0.2.1",
     "leaflet": "^1.9.4",
@@ -31,12 +31,12 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "globals": "^17.15.0",
     "typescript-eslint": "^8.74.0",
     "vitest": "^4.1.12",
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.170.0"
   }
 }
