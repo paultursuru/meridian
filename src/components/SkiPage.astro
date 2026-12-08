@@ -1,0 +1,221 @@
+---
+// "Where to ski in the sun", in French and English. One block per resort, in
+// geographic order: the page deliberately ranks nothing.
+import ContentLayout from '../layouts/ContentLayout.astro';
+import { langPath, langUrl, SITE_URL } from '../lib/i18n';
+import { frTypo } from '../lib/frTypo';
+import {
+  DAY_LENGTH, computedOn, faq, stations,
+  type SkiLang, type SunPoint,
+} from '../data/ski/stations';
+
+interface Props {
+  lang: SkiLang;
+}
+
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const typo = (text: string) => (fr ? frTypo(text) : text);
+
+const t = {
+  fr: {
+    metaTitle: 'Ski au soleil dans le canton de Vaud : stations comparées',
+    description: 'Combien d\'heures de soleil reçoivent Leysin, Les Mosses, Villars, Les Diablerets et Glacier 3000 en hiver ? Calcul par station avec le relief.',
+    crumb: 'Ski au soleil',
+    h1: 'Où skier au soleil dans le canton de Vaud ?',
+    opening: 'Soleil possible : ce que le relief laisse passer, pas la météo.',
+    intro: 'Vous vous demandez où aller pour avoir le plus de chances de skier au soleil ? Voici cinq exemples chiffrés dans les Alpes vaudoises, En décembre, le choix de l\'endroit compte beaucoup ; mi-février, nettement moins.',
+    place: 'Lieu',
+    winterColumn: 'Temps de soleil par jour, en moyenne de décembre à février',
+    lightColumn: 'Premier et dernier soleil le 21 décembre',
+    noLight: 'pas de soleil direct',
+    varies: 'selon la piste',
+    caption: (name: string) => `${name} : le soleil possible en hiver`,
+    median: 'Toutes les pistes (médiane)',
+    none: 'aucun',
+    lightRange: (from: string, to: string) => `de ${from} à ${to}`,
+    trainLabel: 'En train :',
+    siteLink: (name: string) => `Neige, remontées et tarifs : site officiel (${name})`,
+    methodHeading: 'Comment on a calculé',
+    method: [
+      `Pour chaque point, l'horizon vient du modèle de terrain swissALTI3D de swisstopo, jusqu'à 15 km. La position du soleil est calculée toutes les 5 minutes, en heure d'hiver. Les pistes et les remontées viennent d'OpenStreetMap.`,
+      `Seul le relief compte : ni les nuages, ni le brouillard, ni les arbres, ni les bâtiments. En bas de vallée, le soleil peut donc être plus court en réalité. Aucune mesure sur place n'a encore confirmé ces chiffres.`,
+      `Les moyennes portent sur chaque jour du 1er décembre au 28 février. Sans aucun relief, le jour durerait en moyenne ${duration(DAY_LENGTH)} sur cette période. Calcul du 7 décembre 2026 : les pistes changent d'une saison à l'autre.`,
+    ],
+    howLink: 'Comment MeridianWay place le soleil',
+    credit: 'Pistes et remontées : © les contributeurs d\'',
+    terrain: 'Terrain : swisstopo (swissALTI3D).',
+    faqHeading: 'Questions fréquentes',
+    cityHeading: 'Et le soleil en ville ?',
+  },
+  en: {
+    metaTitle: 'Sunny ski resorts in Vaud, Switzerland: winter sun by resort',
+    description: 'How many hours of sun do Leysin, Les Mosses, Villars, Les Diablerets and Glacier 3000 get in winter? Computed resort by resort from the terrain.',
+    crumb: 'Skiing in the sun',
+    h1: 'Where to ski in the sun in the canton of Vaud?',
+    opening: 'Possible sun: what the terrain lets through, not the weather.',
+    intro: 'Wondering where to go for the best chance of skiing in the sun? Here are five examples in figures from the Vaud Alps. In December, where you ski matters a lot; by mid-February, much less.',
+    place: 'Place',
+    winterColumn: 'Sun per day, December to February average',
+    lightColumn: 'First and last sun on 21 December',
+    noLight: 'no direct sun',
+    varies: 'depends on the piste',
+    caption: (name: string) => `${name}: possible winter sun`,
+    median: 'All pistes (median)',
+    none: 'none',
+    lightRange: (from: string, to: string) => `${from} to ${to}`,
+    trainLabel: 'By train:',
+    siteLink: (name: string) => `Snow, lifts and prices: official ${name} website`,
+    methodHeading: 'How we computed this',
+    method: [
+      `For each point, the horizon comes from swisstopo's swissALTI3D terrain model, out to 15 km. The sun's position is computed every 5 minutes, in Swiss winter time. Pistes and lifts come from OpenStreetMap.`,
+      `Only the terrain counts: no clouds, no fog, no trees, no buildings. In the valley bottoms, the real sun may therefore be shorter. No on-site measurement has confirmed these figures yet.`,
+      `Averages cover every day from 1 December to 28 February. With no terrain at all, the day would last ${duration(DAY_LENGTH)} on average over that period. Computed on 7 December 2026: pistes change from one season to the next.`,
+    ],
+    howLink: 'How MeridianWay places the sun (in French)',
+    credit: 'Pistes and lifts: © ',
+    terrain: 'Terrain: swisstopo (swissALTI3D).',
+    faqHeading: 'Frequently asked questions',
+    cityHeading: 'And the sun in town?',
+  },
+}[lang];
+
+// A function declaration: the strings above call it.
+function duration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = String(minutes % 60).padStart(2, '0');
+  return `${h} h ${m}`;
+}
+
+const hours = (minutes: number) => (minutes === 0 ? t.none : duration(minutes));
+const clock = (time: string) => (fr ? time.replace(/^0?(\d+):(\d+)$/, '$1 h $2') : time);
+const altitude = (m: number) => `${m.toLocaleString(fr ? 'fr-CH' : 'en-GB')} m`;
+const light = (p: SunPoint) => (p.light ? t.lightRange(clock(p.light[0]), clock(p.light[1])) : t.noLight);
+
+const path = 'ski/';
+const url = langUrl(lang, path);
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      '@id': url,
+      url,
+      name: t.h1,
+      description: t.description,
+      inLanguage: lang,
+      dateModified: computedOn,
+      isPartOf: { '@type': 'WebSite', name: 'MeridianWay', url: `${SITE_URL}/` },
+      breadcrumb: { '@id': `${url}#breadcrumb` },
+      hasPart: { '@id': `${url}#faq` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'MeridianWay', item: langUrl(lang) },
+        { '@type': 'ListItem', position: 2, name: t.crumb, item: url },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q[lang], acceptedAnswer: { '@type': 'Answer', text: f.a[lang] } })),
+    },
+  ],
+};
+---
+<ContentLayout lang={lang} title={t.metaTitle} description={t.description} path={path} bodyClass="ski-page" translated={['fr', 'en']}>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
+  <h1>{typo(t.h1)}</h1>
+  <p>{typo(t.intro)}</p>
+  <p class="opening"><strong>{typo(t.opening)}</strong></p>
+
+  {stations.map(s => (
+    <section id={s.id}>
+      <h2>{s.name}</h2>
+      <table>
+        <caption class="vh">{typo(t.caption(s.name))}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t.place}</th>
+            <th scope="col">{typo(t.winterColumn)}</th>
+            <th scope="col">{typo(t.lightColumn)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {s.points.map(p => (
+            <tr>
+              <th scope="row">{p.name[lang]}<span class="vh">, </span><span class="sub block">{typo(altitude(p.altitude))}</span></th>
+              <td>{typo(hours(p.winter))}</td>
+              <td>{typo(light(p))}</td>
+            </tr>
+          ))}
+          <tr class="median">
+            <th scope="row">{t.median}</th>
+            <td>{typo(hours(s.pisteWinter))}</td>
+            <td>{t.varies}</td>
+          </tr>
+        </tbody>
+      </table>
+      {s.paragraphs.map(p => <p>{typo(p[lang])}</p>)}
+      {s.train && <p><strong>{typo(t.trainLabel)}</strong> {typo(s.train[lang])}</p>}
+      <p class="muted"><a href={s.site} target="_blank" rel="noopener">{typo(t.siteLink(s.name))}</a></p>
+    </section>
+  ))}
+
+  <section class="method">
+    <h2>{t.methodHeading}</h2>
+    {t.method.map(p => <p>{typo(p)}</p>)}
+    <p><a href="/comment-ca-marche/#soleil" hreflang="fr">{t.howLink}</a></p>
+    <p class="muted">{typo(t.terrain)} {typo(t.credit)}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">{fr ? 'OpenStreetMap' : 'OpenStreetMap contributors'}</a>.</p>
+  </section>
+
+  <section class="faq">
+    <h2>{t.faqHeading}</h2>
+    {faq.map(f => (
+      <>
+        <h3>{typo(f.q[lang])}</h3>
+        <p>{typo(f.a[lang])}</p>
+      </>
+    ))}
+  </section>
+
+  <section>
+    <h2>{typo(t.cityHeading)}</h2>
+    {fr ? (
+      <>
+        <p>En ville, ce sont les bâtiments qui cachent le soleil. Le 21 décembre, une rue du centre de Lausanne en reçoit en moyenne 1&nbsp;h&nbsp;30 : <a href="/lausanne/">où est le soleil à Lausanne en hiver</a>.</p>
+        <p>Pour un trajet à pied, <a href={langPath(lang)} data-app-link="city">MeridianWay</a> compare les chemins et montre le plus ensoleillé.</p>
+      </>
+    ) : (
+      <>
+        <p>In town, buildings are what hide the sun. On 21 December, a street in central Lausanne gets 1 h 30 of it on average: <a href="/lausanne/" hreflang="fr">where to find the winter sun in Lausanne (in French)</a>.</p>
+        <p>For a walk, <a href={langPath(lang)} data-app-link="city">MeridianWay</a> compares routes and shows the sunniest one.</p>
+      </>
+    )}
+  </section>
+</ContentLayout>
+
+<style is:global>
+  .ski-page .muted, .ski-page .faq p { color: var(--muted); }
+  .ski-page main h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
+  .ski-page section[id] { scroll-margin-top: 1rem; }
+  .ski-page table { width: 100%; border-collapse: collapse; margin-bottom: 0.9rem; font-size: 0.9rem; }
+  .ski-page th, .ski-page td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.5rem 0.5rem 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .ski-page td { font-variant-numeric: tabular-nums; }
+  .ski-page thead th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+  .ski-page tbody th { font-weight: 600; }
+  .ski-page .sub { color: var(--muted); font-size: 0.78rem; font-weight: 400; }
+  .ski-page .block { display: block; }
+  .ski-page table { table-layout: fixed; }
+  .ski-page thead th { vertical-align: bottom; }
+  .ski-page .median th, .ski-page .median td { color: var(--sunc); }
+</style>
