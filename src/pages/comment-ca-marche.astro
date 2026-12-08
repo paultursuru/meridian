@@ -4,8 +4,8 @@ import ContentLayout from '../layouts/ContentLayout.astro';
 import { langUrl, SITE_URL } from '../lib/i18n';
 import { shareExample } from '../lib/shareExample.js';
 
-const title = 'Comment ça marche ? : MeridianWay';
-const description = 'Comment MeridianWay calcule un chemin à pied au soleil ou à l\'ombre : les chemins, la position du soleil, les ombres des bâtiments et des arbres, et les limites du calcul.';
+const title = 'Comment MeridianWay calcule vos itinéraires au soleil ou à l\'ombre';
+const description = 'MeridianWay compare des itinéraires à pied selon la position du soleil, les ombres des bâtiments et des arbres. Voici le calcul, les données utilisées et ses limites.';
 const url = langUrl('fr', 'comment-ca-marche/');
 const structuredData = {
   '@context': 'https://schema.org',
@@ -25,51 +25,51 @@ const example = shareExample();
   <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
   <h1>Comment ça marche&nbsp;?</h1>
-  <p>MeridianWay propose deux chemins à pied entre deux points, l'un au soleil, l'autre à l'ombre, à la date et à l'heure que vous choisissez. Voici d'où viennent les chiffres, et où ils s'arrêtent.</p>
+  <p>MeridianWay ne cherche pas seulement le chemin le plus court. À l'heure choisie, l'application compare plusieurs itinéraires entre le départ et l'arrivée : l'un est le plus exposé au soleil, l'autre le plus ombragé. Voici ce qui entre dans le calcul — et ce qu'il ne peut pas prévoir.</p>
 
-  <h2>1. Trouver des chemins</h2>
-  <p>OpenRouteService, avec son profil piéton, calcule jusqu'à trois variantes entre le départ et l'arrivée. Une variante presque identique à une autre ne compte qu'une fois, et celles qui font plus de 1,8&nbsp;fois le plus court sont écartées. La durée tient compte de la montée&nbsp;: 4&nbsp;minutes par tranche de 100&nbsp;m de dénivelé positif.</p>
+  <h2>1. Trouver des itinéraires</h2>
+  <p>Pour commencer, MeridianWay demande à OpenRouteService jusqu'à trois variantes piétonnes entre le départ et l'arrivée. Les itinéraires qui se ressemblent trop sont regroupés, et ceux qui dépassent 1,8&nbsp;fois la longueur du plus court sont écartés. La durée tient aussi compte de la montée&nbsp;: 4&nbsp;minutes sont ajoutées par tranche de 100&nbsp;m de dénivelé positif.</p>
 
-  <h2>2. Placer le soleil</h2>
-  <p>La hauteur et la direction du soleil sont calculées pour chaque tronçon du trajet, au moment où vous y passerez à pied. Sur une longue marche, le soleil a le temps de tourner.</p>
+  <h2 id="soleil">2. Situer le soleil</h2>
+  <p>Le soleil n'est pas positionné une seule fois au départ. Sa hauteur et sa direction sont recalculées pour chaque tronçon, au moment approximatif où vous y arriverez à pied. Sur une longue marche, l'angle du soleil change donc en cours de route.</p>
 
-  <h2>3. Projeter les ombres</h2>
+  <h2>3. Calculer les ombres</h2>
   <ul>
-    <li><strong>Les bâtiments.</strong> En Suisse, ils viennent de swissBUILDINGS3D, le modèle 3D de swisstopo&nbsp;: une emprise et une hauteur mesurée pour chaque bâtiment. Ailleurs, ils viennent d'OpenStreetMap, avec une hauteur estimée quand elle manque (10&nbsp;m par défaut, 2,5&nbsp;m pour un garage ou un abri).</li>
-    <li><strong>Les arbres et les forêts.</strong> Ils viennent d'OpenStreetMap. Les feuillus perdent leur ombre en hiver&nbsp;: 5&nbsp;% de leur feuillage de décembre à février, tout leur feuillage de mai à septembre.</li>
-    <li><strong>Le test.</strong> Chaque tronçon est testé en trois points. Depuis chacun, l'app remonte vers le soleil&nbsp;: si un bâtiment ou un arbre coupe le rayon plus près que la longueur de son ombre, le point est à l'ombre.</li>
+    <li><strong>Les bâtiments.</strong> En Suisse, ils viennent de swissBUILDINGS3D, le modèle 3D de swisstopo&nbsp;: chaque bâtiment y a une emprise et une hauteur mesurée. Ailleurs, les données viennent d'OpenStreetMap, avec une hauteur estimée lorsqu'elle manque (10&nbsp;m par défaut, 2,5&nbsp;m pour un garage ou un abri).</li>
+    <li><strong>Les arbres et les forêts.</strong> Ils sont également issus d'OpenStreetMap. En hiver, un feuillu n'est pas traité comme un arbre en pleine saison&nbsp;: le modèle lui attribue 5&nbsp;% de son feuillage de décembre à février et la totalité de mai à septembre.</li>
+    <li><strong>Le test.</strong> Chaque tronçon est échantillonné en trois points. Pour chacun, l'application regarde dans la direction du soleil&nbsp;: si un bâtiment ou un arbre intercepte ce rayon, le point est considéré comme ombragé.</li>
   </ul>
 
-  <h2>4. Comparer</h2>
-  <p>Chaque chemin reçoit la part de sa distance passée au soleil. L'app montre le plus ensoleillé et le plus ombragé, et la nuit, seulement le plus court. L'onglet ouvert d'abord dépend de la météo prévue&nbsp;: l'ombre à partir de 24&nbsp;°C, le soleil en dessous.</p>
+  <h2>4. Comparer les trajets</h2>
+  <p>Pour chaque itinéraire, l'application additionne les portions éclairées et calcule la part de la distance passée au soleil. Elle affiche ensuite le trajet le plus ensoleillé et celui qui reste le plus à l'ombre. La nuit, elle ne garde que le plus court. L'onglet affiché en premier dépend de la température prévue&nbsp;: l'ombre à partir de 24&nbsp;°C, le soleil en dessous.</p>
 
   <h2>Les limites</h2>
   <ul>
-    <li><strong>Le soleil rasant.</strong> Sous 5° au-dessus de l'horizon, les ombres deviennent très longues et le relief compte plus que les bâtiments. L'app le signale.</li>
-    <li><strong>Le relief.</strong> L'app mesure chaque bâtiment de son pied à son toit, comme s'il était posé au niveau de la rue. Dans une ville en pente comme Lausanne, elle voit donc plus d'ombre qu'il n'y en a quand le soleil vient du bas de la pente.</li>
-    <li><strong>Une seule hauteur par bâtiment.</strong> C'est la plus haute, et le toit est traité comme plat&nbsp;: un clocher fait de l'ombre comme si toute l'église avait sa hauteur.</li>
-    <li><strong>Les nuages.</strong> L'ombre est calculée par la géométrie. Quand le ciel est couvert, l'app le signale, mais les deux chemins restent calculés comme par grand soleil.</li>
-    <li><strong>Le lever et le coucher.</strong> Ce sont les heures astronomiques&nbsp;: derrière les Alpes, le soleil apparaît plus tard.</li>
-    <li><strong>Les arbres.</strong> Ils ne sont pas tous cartographiés dans OpenStreetMap, et leur hauteur est souvent estimée (8&nbsp;m par défaut).</li>
+    <li><strong>Le soleil rasant.</strong> Sous 5° au-dessus de l'horizon, les ombres s'allongent beaucoup et le relief éloigné peut peser davantage que les bâtiments proches. L'application le signale.</li>
+    <li><strong>Le relief.</strong> Chaque bâtiment est mesuré du pied au toit, comme s'il était posé au niveau de la rue. Dans une ville en pente comme Lausanne, le calcul peut donc surestimer l'ombre lorsque le soleil arrive du bas de la pente.</li>
+    <li><strong>Une seule hauteur par bâtiment.</strong> Le modèle retient la hauteur maximale et traite le toit comme plat&nbsp;: un clocher projette ainsi une ombre comme si toute l'église avait sa hauteur.</li>
+    <li><strong>Les nuages.</strong> L'ombre est déduite de la géométrie, pas de la couverture nuageuse. Quand le ciel est couvert, l'application le signale, mais les deux trajets restent calculés comme par ciel dégagé.</li>
+    <li><strong>Le lever et le coucher.</strong> Ce sont les heures astronomiques, sans tenir compte de l'horizon local&nbsp;: derrière les Alpes, le soleil peut donc apparaître plus tard.</li>
+    <li><strong>Les arbres.</strong> OpenStreetMap n'en recense pas tous, et leur hauteur est souvent estimée (8&nbsp;m par défaut).</li>
   </ul>
 
   <h2>Les pages par ville</h2>
-  <p>Les pages par ville, <a href="/lausanne/">Lausanne en hiver</a> et <a href="/geneve/">Genève en hiver</a>, reprennent ce calcul sur toutes les rues du centre, à plusieurs heures de la journée. Elles ajoutent le relief&nbsp;: chaque bâtiment compte pour la hauteur de son toit au-dessus de la rue, d'après le modèle de terrain swissALTI3D de swisstopo. Seuls les chiffres qui ne dépendent pas des autres limites y sont publiés, arrondis.</p>
+  <p>Les pages consacrées à <a href="/lausanne/">Lausanne en hiver</a> et à <a href="/geneve/">Genève en hiver</a> appliquent le même calcul à toutes les rues du centre, à plusieurs moments de la journée. Elles tiennent aussi compte du relief&nbsp;: la hauteur de chaque toit est mesurée au-dessus de la rue à partir du modèle swissALTI3D de swisstopo. Les résultats sont arrondis, et nous ne publions que les chiffres qui ne dépendent pas des autres limites du modèle.</p>
 
   <h2>Partager un trajet</h2>
-  <p>Chaque recherche a son propre lien&nbsp;: la barre d'adresse garde le départ, l'arrivée, l'heure et le chemin affiché. Copiez-la pour envoyer le trajet, il rouvre la même recherche.</p>
-  <p>Un assistant comme ChatGPT, Claude ou le mode IA de Google peut aussi préparer ce lien pour vous. Demandez-lui par exemple&nbsp;: «&nbsp;Donne-moi le lien MeridianWay pour aller de la gare de Lausanne au Musée olympique samedi à 15&nbsp;h, <span data-share-route>{example.words}</span>.&nbsp;» Le lien suit ce modèle&nbsp;:</p>
+  <p>Chaque recherche possède son propre lien. La barre d'adresse conserve le départ, l'arrivée, l'heure et le trajet affiché&nbsp;: copiez-la pour partager la recherche, et le même itinéraire pourra être rouvert plus tard.</p>
+  <p>Vous pouvez aussi demander à un assistant de préparer ce lien à partir d'un départ, d'une arrivée, d'une date, d'une heure et d'une préférence entre soleil et ombre. Par exemple&nbsp;: «&nbsp;Prépare un lien MeridianWay de la gare de Lausanne au Musée olympique, samedi à 15&nbsp;h, <span data-share-route>{example.words}</span>.&nbsp;» Le format du lien est le suivant&nbsp;:</p>
   <pre><code>https://meridian-way.ch/?from=LAT,LNG&amp;fromq=DÉPART&amp;to=LAT,LNG&amp;toq=ARRIVÉE&amp;dt=AAAA-MM-JJTHH:MM&amp;r=shady</code></pre>
   <ul>
-    <li><code>from</code>, <code>to</code>&nbsp;: les coordonnées du départ et de l'arrivée, latitude puis longitude en degrés décimaux. Ce sont les deux seuls paramètres obligatoires.</li>
-    <li><code>fromq</code>, <code>toq</code>&nbsp;: les noms affichés dans les champs de recherche.</li>
-    <li><code>dt</code>&nbsp;: la date et l'heure locales. Sans lui, l'app prend l'heure actuelle.</li>
-    <li><code>r</code>&nbsp;: le chemin montré d'abord, <code>sunny</code> au soleil ou <code>shady</code> à l'ombre.</li>
+    <li><code>from</code>, <code>to</code>&nbsp;: les coordonnées GPS du départ et de l'arrivée, latitude puis longitude en degrés décimaux. Ce sont les seuls paramètres obligatoires.</li>
+    <li><code>fromq</code>, <code>toq</code>&nbsp;: les libellés affichés dans les champs de recherche.</li>
+    <li><code>dt</code>&nbsp;: la date et l'heure locales. Sans ce paramètre, l'application utilise l'heure actuelle.</li>
+    <li><code>r</code>&nbsp;: le trajet affiché en premier, avec <code>sunny</code> pour le soleil ou <code>shady</code> pour l'ombre.</li>
   </ul>
-  <p>Le lien de cet exemple&nbsp;: <a href={example.href} data-app-link="share-example">de la gare de Lausanne au Musée olympique, samedi à 15&nbsp;h, <span data-share-route>{example.words}</span></a>.</p>
+  <p>Voici le lien correspondant à l'exemple&nbsp;: <a href={example.href} data-app-link="share-example">de la gare de Lausanne au Musée olympique, samedi à 15&nbsp;h, <span data-share-route>{example.words}</span></a>.</p>
 
   <h2>Données et crédits</h2>
-  <p>Bâtiments et terrain&nbsp;: swisstopo (swissBUILDINGS3D, swissALTI3D). Carte, bâtiments hors de Suisse, arbres et chemins&nbsp;: © les contributeurs d'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Itinéraires&nbsp;: OpenRouteService. Recherche d'adresses&nbsp;: Photon et Nominatim. Position du soleil&nbsp;: SunCalc. Météo&nbsp;: Open-Meteo. Le code de MeridianWay est ouvert, sur <a href="https://github.com/paultursuru/meridian" target="_blank" rel="noopener">GitHub</a>.</p>
+  <p>Les bâtiments et le terrain viennent de swisstopo (swissBUILDINGS3D et swissALTI3D). La carte, les bâtiments hors de Suisse, les arbres et les chemins utilisent les données des contributeurs d'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Les itinéraires passent par OpenRouteService, la recherche d'adresses par Photon et Nominatim, la position du soleil par SunCalc et la météo par Open-Meteo. Le code de MeridianWay est disponible sur <a href="https://github.com/paultursuru/meridian" target="_blank" rel="noopener">GitHub</a>.</p>
 
   <!-- Bundled (not is:inline): the CSP forbids inline scripts. -->
   <script>

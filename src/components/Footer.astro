@@ -15,7 +15,9 @@ const links = [
   { href: langPath(lang, 'about'), label: t.aria_about },
   { href: langPath(lang, 'privacy'), label: t.about_privacy },
   // These pages exist in French only.
-  ...(lang === 'fr' ? [{ href: '/comment-ca-marche/', label: 'Comment ça marche ?' }, ...cityLinks] : []),
+  ...(lang === 'fr'
+    ? [{ href: '/comment-ca-marche/', label: 'Comment ça marche ?' }, ...cityLinks, { href: '/ski/', label: 'Ski au soleil' }]
+    : []),
 ];
 
 // The page you're on is named, not linked to itself.
