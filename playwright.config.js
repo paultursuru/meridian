@@ -16,6 +16,10 @@ export default defineConfig({
     // from its own worker context, outside what page.route() can intercept —
     // block it so route mocks actually reach the app's real network calls.
     serviceWorkers: 'block',
+    // No test reaches the real analytics server: how fast it answers would
+    // decide when `load` fires, and a route drawn before that hides the form
+    // some specs wait for. page.route() still sees these requests first.
+    launchOptions: { args: ['--host-resolver-rules=MAP stats.paul-lahana.com ~NOTFOUND'] },
     // The same browser on every machine: CI's UTC and a Mac's own timezone and
     // language opened the map on different cities, and only one of them made
     // the first fit an animated zoom. A French-speaking Swiss visitor, the
