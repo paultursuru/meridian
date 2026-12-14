@@ -29,9 +29,9 @@
 // Les events custom (search, share, tab_switch, scrub, install) ne sont pas
 // concernes : ils passent par des appels explicites a window.umami.track(nom).
 
-// Le script Umami est en defer et notre bundle aussi : selon l'ordre de
-// resolution, window.umami peut ne pas encore exister. On reessaie brievement
-// plutot que de supposer un ordre d'execution.
+// Le script Umami est en async, pour ne pas retenir l'app si son serveur ne
+// repond pas : window.umami peut donc ne pas encore exister. On reessaie
+// brievement plutot que de supposer un ordre d'execution.
 const RETRY_MS = 200;
 const MAX_WAIT_MS = 5000;
 
