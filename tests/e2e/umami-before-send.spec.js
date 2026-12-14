@@ -14,7 +14,7 @@ for (const path of ['/', '/en/about', '/en/privacy', '/lausanne/', '/comment-ca-
   test(`${path} names the hook on the Umami tag and defines it`, async ({ page }) => {
     await stubUpstreams(page);
     await page.goto(path);
-    await expect(page.locator('script[src*="umami"]')).toHaveAttribute('data-before-send', 'umamiBeforeSend');
+    await expect(page.locator('script[data-website-id]')).toHaveAttribute('data-before-send', 'umamiBeforeSend');
     await expect.poll(() => page.evaluate(() => typeof window.umamiBeforeSend)).toBe('function');
   });
 }
