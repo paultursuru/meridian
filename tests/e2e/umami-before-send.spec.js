@@ -14,7 +14,7 @@ for (const path of ['/', '/en/about', '/en/privacy', '/lausanne/', '/comment-ca-
   test(`${path} names the hook on the Umami tag and defines it`, async ({ page }) => {
     await stubUpstreams(page);
     await page.goto(path);
-    await expect(page.locator('script[src*="umami"]')).toHaveAttribute('data-before-send', 'umamiBeforeSend');
+    await expect(page.locator('script[data-website-id]')).toHaveAttribute('data-before-send', 'umamiBeforeSend');
     await expect.poll(() => page.evaluate(() => typeof window.umamiBeforeSend)).toBe('function');
   });
 }
@@ -30,4 +30,13 @@ test('a shared link reaches Umami rounded and without its labels', async ({ page
   expect(sent).not.toContain('toq');
   expect(new URL(sent).searchParams.get('from')).toBe('46.519,6.568');
   expect(new URL(sent).searchParams.get('to')).toBe('46.537,6.585');
+});
+
+// The tracker comes from a single server: one that never answers must not hold
+// back the app's own scripts, which run after any `defer` script above them.
+test('the app starts while the tracker never answers', async ({ page }) => {
+  await stubUpstreams(page);
+  await page.route('https://stats.paul-lahana.com/**', () => {});
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect.poll(() => page.evaluate(() => typeof window.umamiBeforeSend)).toBe('function');
 });
