@@ -23,7 +23,6 @@
 
 # jetbrains setting folder
 **/.idea
-fly.toml
 .kamal
 config
 

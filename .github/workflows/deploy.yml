@@ -36,28 +36,6 @@ jobs:
 
       - run: npm run test:e2e
 
-  deploy:
-    name: Deploy to Fly.io
-    runs-on: ubuntu-26.04
-    needs: test # deploy only runs if the test job passes
-    # Only deploy on a push to main — never on pull requests.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    # One deploy at a time: merges in a burst otherwise race on the same
-    # machines and the slowest one wins, not the latest. No cancel-in-progress,
-    # it would stop a rolling update halfway.
-    concurrency:
-      group: fly-deploy
-      cancel-in-progress: false
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: superfly/flyctl-actions/setup-flyctl@master
-
-      - run: flyctl deploy --remote-only
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-
   deploy-vps:
     name: Deploy to Infomaniak VPS (Kamal)
     runs-on: ubuntu-26.04
