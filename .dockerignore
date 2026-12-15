@@ -24,6 +24,8 @@
 # jetbrains setting folder
 **/.idea
 fly.toml
+.kamal
+config
 
 # cloudflare worker (déployé séparément, pas dans l'image nginx)
 overpass-cache

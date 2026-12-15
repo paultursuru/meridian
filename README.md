@@ -96,7 +96,9 @@ meridian/
 ├── swissbuildings-lookup/    # Cloudflare Worker: bbox lookup over the converted swisstopo data (R2)
 ├── swisstopo-etl/            # offline ETL: swisstopo FileGDB → app's building shape → R2 (see below)
 ├── docs/                     # product review notes
-├── Dockerfile, nginx.conf, fly.toml   # production build/deploy (Fly.io)
+├── Dockerfile, nginx.conf             # production image (nginx + the static build)
+├── config/deploy.yml, .kamal/         # Kamal deploy to the Infomaniak VPS
+├── fly.toml                           # Fly.io deploy, until the DNS switch
 └── package.json
 ```
 
@@ -128,7 +130,7 @@ The Cloudflare Workers in `ors-proxy/`, `overpass-cache/` and `swissbuildings-lo
 
 Outside Switzerland, `overpass-cache` asks a keyed Overpass instance first, then falls back to `overpass-api.de`, which often refuses requests when saturated. The instance's full URL, key included, is the Worker secret `OVERPASS_KEYED_URL`. Without it, `overpass-api.de` serves alone.
 
-The browser never calls `*.workers.dev` directly: `nginx.conf` relays `/api/route`, `/api/overpass` and `/api/buildings/` to the three Workers (Vite's dev proxy does the same locally), because some corporate web filters block `workers.dev` hosts while the site's own domain gets through. Since `swissbuildings-lookup` rate-limits per IP and every relayed request comes from the Fly machine, nginx forwards the visitor's IP with a shared secret.
+The browser never calls `*.workers.dev` directly: `nginx.conf` relays `/api/route`, `/api/overpass` and `/api/buildings/` to the three Workers (Vite's dev proxy does the same locally), because some corporate web filters block `workers.dev` hosts while the site's own domain gets through. Since `swissbuildings-lookup` rate-limits per IP and every relayed request comes from the web server, nginx forwards the visitor's IP with a shared secret.
 
 ---
 
