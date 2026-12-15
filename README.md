@@ -98,7 +98,6 @@ meridian/
 ├── docs/                     # product review notes
 ├── Dockerfile, nginx.conf             # production image (nginx + the static build)
 ├── config/deploy.yml, .kamal/         # Kamal deploy to the Infomaniak VPS
-├── fly.toml                           # Fly.io deploy, until the DNS switch
 └── package.json
 ```
 

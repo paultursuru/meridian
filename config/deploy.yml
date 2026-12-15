@@ -1,9 +1,7 @@
 # Deploys to the Infomaniak VPS, behind the kamal-proxy and the local registry
 # the other apps on that server already use.
 <%
-  # new.meridian-way.ch is the provisional host while meridian-way.ch still
-  # points at Fly. At the DNS switch, replace it with the apex.
-  hosts = %w[ new.meridian-way.ch ]
+  hosts = %w[ meridian-way.ch ]
 
   # IPv4 of the VPS.
   server = "200.234.77.138"
@@ -36,10 +34,6 @@ registry:
 env:
   secret:
     - EDGE_SECRET
-  clear:
-    # Which request header carries the visitor's IP to the buildings Worker.
-    # kamal-proxy writes X-Forwarded-For itself, so a visitor can't forge it.
-    CLIENT_IP_HEADER: x_forwarded_for
 
 aliases:
   logs: app logs -f
