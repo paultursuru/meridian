@@ -6,6 +6,9 @@
 app = 'meridian-way'
 primary_region = 'cdg'
 
+[env]
+  CLIENT_IP_HEADER = 'fly_client_ip'
+
 [http_service]
   internal_port = 8080
   force_https = true

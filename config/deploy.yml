@@ -1,0 +1,52 @@
+# Deploys to the Infomaniak VPS, behind the kamal-proxy and the local registry
+# the other apps on that server already use.
+<%
+  # new.meridian-way.ch is the provisional host while meridian-way.ch still
+  # points at Fly. At the DNS switch, replace it with the apex.
+  hosts = %w[ new.meridian-way.ch ]
+
+  # IPv4 of the VPS.
+  server = "200.234.77.138"
+%>
+service: meridian
+image: meridian
+
+servers:
+  web:
+    hosts:
+      - <%= server %>
+    options:
+      memory: 256m
+
+proxy:
+  ssl: true
+  hosts:
+<% hosts.each do |host| %>
+    - <%= host %>
+<% end %>
+  # nginx listens on 8080 (see the Dockerfile) and a static site has no /up.
+  app_port: 8080
+  healthcheck:
+    path: /
+
+# Kamal opens an SSH tunnel to the server's registry: no password.
+registry:
+  server: localhost:5555
+
+env:
+  secret:
+    - EDGE_SECRET
+  clear:
+    # Which request header carries the visitor's IP to the buildings Worker.
+    # kamal-proxy writes X-Forwarded-For itself, so a visitor can't forge it.
+    CLIENT_IP_HEADER: x_forwarded_for
+
+aliases:
+  logs: app logs -f
+  shell: app exec --interactive --reuse "sh"
+
+builder:
+  arch: amd64
+
+ssh:
+  user: debian
