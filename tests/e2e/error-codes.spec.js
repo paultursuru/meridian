@@ -13,7 +13,7 @@ async function captureEvents(page) {
     window.__events = [];
     window.umami = { track: (name, data) => window.__events.push({ name, data }) };
   });
-  await page.route('https://stats.paul-lahana.com/**', route => route.abort());
+  await page.route('https://stats.meridian-way.ch/**', route => route.abort());
 }
 
 function eventsOfType(page, name) {
