@@ -21,7 +21,7 @@ import { createSearchSession, type ShadeData } from './searchSession';
 
 // Coded like the ones routing.js and geocode.js raise: translated message
 // for the toast, code for the `search` event.
-type CodedError = Error & { code?: string; role?: string };
+type CodedError = Error & { code?: string; role?: string; status?: number };
 function noRouteError(): CodedError {
   const err: CodedError = new Error(tr('error_no_route'));
   err.code = 'NO_ROUTE';
@@ -217,7 +217,7 @@ export async function handleSearch(
     if (stale()) return;
     setStatus(null);
     state.shown?.restore();
-    const { code, role } = (err ?? {}) as CodedError;
+    const { code, role, status: http } = (err ?? {}) as CodedError;
     showToast(searchErrorToast(err));
     console.error(err);
     // Never send err.message: it can embed the address the user typed.
@@ -226,6 +226,10 @@ export async function handleSearch(
       code: code ?? 'unknown',
       step,
       ...(role ? { field: role } : {}),
+      // The upstream's HTTP status (ORS 400 vs 404 vs 502), which `code`
+      // folds together: seven ROUTE_FAILED in one session on 2026-12-19
+      // could not be told apart from the logs, which drop /api/ queries.
+      ...(http ? { http } : {}),
       ms: Math.round(performance.now() - searchStart),
     });
     // Neither the user's input nor an upstream's known answer: worth a

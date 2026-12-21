@@ -132,6 +132,8 @@ test('a routing service that is down says the addresses are fine', async ({ page
   await expect(toast).not.toHaveText(/more precise addresses/i);
   const [ev] = await eventsOfType(page, 'search');
   expect(ev.data.code).toBe('ROUTING_UNAVAILABLE');
+  // The upstream status rides along: `code` alone folds 400, 404 and 502 together.
+  expect(ev.data.http).toBe(503);
 });
 
 // A routing service that takes the request and never answers. The search

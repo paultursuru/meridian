@@ -40,6 +40,7 @@ function rateLimitError() {
 function routeFailedError(status) {
   const err = new Error(`ORS ${status}`);
   err.code = 'ROUTE_FAILED';
+  err.status = status;
   return err;
 }
 
@@ -49,6 +50,7 @@ function routeFailedError(status) {
 function routingUnavailableError(status, retried) {
   const err = new Error(retried ? `ORS ${status} after retries` : `ORS ${status}`);
   err.code = 'ROUTING_UNAVAILABLE';
+  err.status = status;
   return err;
 }
 
