@@ -34,6 +34,7 @@ registry:
 env:
   secret:
     - EDGE_SECRET
+    - ORS_KEY
 
 aliases:
   logs: app logs -f
