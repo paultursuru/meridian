@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 // Signalé par un utilisateur le 2026-08-05 ("impossible de trouver un trajet",
 // sans message d'erreur) : les boutons de recherche étaient désactivés tant que
@@ -28,18 +28,12 @@ async function mockUpstreams(page) {
       json: [{ lat: String(hit.lat), lon: String(hit.lng), display_name: q, address: { country_code: 'ch' } }],
     });
   });
-  await page.route('https://photon.komoot.io/**', route => route.fulfill({ json: { features: [] } }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [{
       geometry: { type: 'LineString', coordinates: [[START.lng, START.lat, 0], [6.575, 46.528, 0], [END.lng, END.lat, 0]] },
       properties: { summary: { distance: 2400, duration: 1900 } },
     }] },
   }));
-  await page.route('**/api/buildings**', route => route.fulfill({ json: { buildings: [] } }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
 }
 
 // Le HTML est statique : les champs et le bouton existent avant que le script

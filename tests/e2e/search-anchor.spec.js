@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 // Measured 2026-09-17: typing a name and pressing Enter resolved it against
 // the whole planet. `Ouchy` came back as a farm in Queensland, `Zermat` as a
@@ -62,17 +62,12 @@ async function mockUpstreams(page, { nominatimRows } = {}) {
     });
   });
 
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [{
       geometry: { type: 'LineString', coordinates: [[START.lng, START.lat, 0], [6.60, 46.52, 0], [END.lng, END.lat, 0]] },
       properties: { summary: { distance: 2400, duration: 1900 } },
     }] },
   }));
-  await page.route('**/api/buildings**', route => route.fulfill({ json: { buildings: [] } }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
 
   return seen;
 }

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 // The 2026-08-12 partial eclipse (sun.js#ECLIPSE_2026). The shade model is
 // blind to it — the geometry is unchanged, so the scores are unchanged — and
@@ -12,9 +12,6 @@ async function mockUpstreams(page, { countryCode = 'ch' } = {}) {
   await page.route('https://nominatim.openstreetmap.org/**', route => route.fulfill({
     json: { display_name: 'Lausanne', address: { country_code: countryCode } },
   }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [
       {
@@ -26,12 +23,6 @@ async function mockUpstreams(page, { countryCode = 'ch' } = {}) {
         properties: { summary: { distance: 1000, duration: 780 } },
       },
     ] },
-  }));
-  await page.route('**/api/overpass**', route => route.fulfill({
-    json: { elements: [] },
-  }));
-  await page.route('**/api/buildings**', route => route.fulfill({
-    json: { buildings: [] },
   }));
 }
 

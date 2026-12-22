@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 // Review #2 §3.1 + §3.2: the time scrubber re-scores routes and redraws the
 // map on every drag tick, but used to leave the sun-info readout
@@ -20,9 +20,6 @@ async function mockUpstreams(page) {
   await page.route('https://nominatim.openstreetmap.org/**', route => route.fulfill({
     json: { display_name: 'Paris, France', address: { country_code: 'fr' } },
   }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     // Two distinct-enough geometries so dedupeRoutes' 0.9 overlap filter
     // keeps both and the scrubber isn't gated on a single-route search.
@@ -36,9 +33,6 @@ async function mockUpstreams(page) {
         properties: { summary: { distance: 2400, duration: 1900 } },
       },
     ] },
-  }));
-  await page.route('**/api/overpass**', route => route.fulfill({
-    json: { elements: [] },
   }));
 }
 
