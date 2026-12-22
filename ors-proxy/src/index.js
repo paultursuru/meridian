@@ -47,20 +47,34 @@ export default {
       return withCors(json(cached, { 'X-Cache': 'HIT', 'Cache-Control': CACHE_CONTROL }), origin);
     }
 
-    const upstream = await fetch(ORS, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': env.ORS_KEY,
-      },
-      body,
-    });
-
-    const text = await upstream.text();
+    // Logs carry a status or an error name: never the body, which has the
+    // visitor's coordinates.
+    let upstream, text;
+    // A silent ORS never fails, so it is reported while still waiting. Before
+    // nginx gives up on this Worker, and without aborting: an error answer
+    // would not be bypassed.
+    const slow = setTimeout(() => console.warn('ors-proxy: no answer from ORS after 6 s'), 6000);
+    try {
+      upstream = await fetch(ORS, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': env.ORS_KEY,
+        },
+        body,
+      });
+      text = await upstream.text();
+    } catch (err) {
+      console.warn('ors-proxy: ORS unreachable', err.name);
+      throw err;
+    } finally {
+      clearTimeout(slow);
+    }
 
     // Statut transmis tel quel : le front retry déjà les 429/503/504.
     // On ne met jamais une erreur en cache, même servie en 200.
     const cacheable = upstream.ok && hasRoutes(text);
+    if (!cacheable) console.warn('ors-proxy: ORS failed', upstream.status);
     if (cacheable) {
       await env.ORS_CACHE.put(cacheKey, text, { expirationTtl: TTL });
     }

@@ -88,6 +88,7 @@ export default {
 
     const ip = clientIp(request, env.EDGE_SECRET);
     if (isRateLimited(ip)) {
+      console.warn('swissbuildings-lookup: rate limited');
       return withCors(json({ error: 'rate limited' }, 429), origin);
     }
 
@@ -130,11 +131,17 @@ export default {
       return withCors(new Response(cached.body, cached), origin);
     }
 
-    const texts = await Promise.all(
-      cellIds.map(id =>
-        env.TILES.get(`swissbuildings3d_3_0_${id}.json`).then(obj => (obj ? obj.text() : null)),
-      ),
-    );
+    let texts;
+    try {
+      texts = await Promise.all(
+        cellIds.map(id =>
+          env.TILES.get(`swissbuildings3d_3_0_${id}.json`).then(obj => (obj ? obj.text() : null)),
+        ),
+      );
+    } catch (err) {
+      console.warn('swissbuildings-lookup: R2 read failed', err.name);
+      throw err;
+    }
     const body = concatRawJsonArrays(texts.filter(Boolean));
 
     // rawJson() already carries the step-1 Cache-Control (30d, immutable) —

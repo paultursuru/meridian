@@ -15,7 +15,39 @@ async function route(upstreamBody, { status = 200 } = {}) {
   return { res, put };
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+describe('ors-proxy logs', () => {
+  it('records a failure by its status, without the answer', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await route('{"error":"point 46.52,6.63 not routable"}', { status: 404 });
+    expect(warn.mock.calls).toEqual([['ors-proxy: ORS failed', 404]]);
+  });
+
+  it('reports an ORS that never answers', async () => {
+    vi.useFakeTimers();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const upstream = vi.fn(() => new Promise(() => {}));
+    vi.stubGlobal('fetch', upstream);
+    worker.fetch(new Request('https://ors-proxy.test/', {
+      method: 'POST', headers: { Origin: 'https://meridian-way.ch' }, body: '{}',
+    }), { ORS_KEY: 'key', ORS_CACHE: { get: async () => null } });
+    // The body is hashed before ORS is called, outside the fake clock.
+    await vi.waitFor(() => expect(upstream).toHaveBeenCalled());
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(warn).toHaveBeenCalledWith('ors-proxy: no answer from ORS after 6 s');
+  });
+
+  it('stays quiet when all goes well', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await route(ROUTE);
+    expect(warn).not.toHaveBeenCalled();
+  });
+});
 
 describe('ors-proxy cache', () => {
   it('keeps an answer that has routes', async () => {

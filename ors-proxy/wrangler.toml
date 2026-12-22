@@ -7,3 +7,12 @@ compatibility_date = "2025-01-01"
 [[kv_namespaces]]
 binding = "ORS_CACHE"
 id = "6c563c5e82444df49373ecc56e90ada1"
+
+# Only what the code logs itself: invocation logs keep request headers, visitor
+# IP included, and the URL.
+[observability]
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
