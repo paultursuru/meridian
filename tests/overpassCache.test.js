@@ -13,13 +13,19 @@ function workerEnv({ keyedUrl = KEYED_URL, put = vi.fn(async () => {}) } = {}) {
   return { OVERPASS_KEYED_URL: keyedUrl, OVERPASS_CACHE: { get: async () => null, put } };
 }
 
-function search(query, env = workerEnv()) {
+// Collects what the Worker leaves running after it has answered.
+function workerContext() {
+  const pending = [];
+  return { pending, waitUntil: (promise) => pending.push(promise) };
+}
+
+function search(query, env = workerEnv(), ctx = workerContext()) {
   const request = new Request('https://overpass-cache.test/', {
     method: 'POST',
     headers: { Origin: 'https://meridian-way.ch' },
     body: `data=${encodeURIComponent(query)}`,
   });
-  return worker.fetch(request, env);
+  return worker.fetch(request, env, ctx);
 }
 
 // Answers by upstream URL: { status, body } or an Error to throw. Returns the calls made.
@@ -112,7 +118,9 @@ describe('overpass-cache storage', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const put = vi.fn(async () => { throw new Error('Value length exceeds limit'); });
     stubUpstreams({ [KEYED_URL]: {} });
-    const res = await search(MILAN, workerEnv({ put }));
+    const ctx = workerContext();
+    const res = await search(MILAN, workerEnv({ put }), ctx);
+    await Promise.all(ctx.pending);
     expect(put).toHaveBeenCalledOnce();
     expect(res.status).toBe(200);
     expect(await res.text()).toBe(ELEMENTS);
@@ -124,5 +132,46 @@ describe('overpass-cache storage', () => {
     const res = await search(MILAN, workerEnv({ put }));
     expect(res.status).toBe(502);
     expect(put).not.toHaveBeenCalled();
+  });
+});
+
+describe('overpass-cache runtime errors', () => {
+  // The shape Overpass answers with: the remark is the last key.
+  const PARTIAL = `{\n  "elements": [\n\n  ],\n"remark": "runtime error: Query ran out of memory in \\"query\\" at line 1."\n}\n`;
+
+  it('moves on from a 200 that carries a runtime error', async () => {
+    const calls = stubUpstreams({ [KEYED_URL]: { body: PARTIAL }, [OVERPASS_DE]: {} });
+    const res = await search(MILAN);
+    expect(calls).toHaveLength(2);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('X-Upstream-Trail')).toContain('api.overpass.ch=504');
+  });
+
+  it('neither caches it nor lets the browser keep it when all instances do the same', async () => {
+    const put = vi.fn(async () => {});
+    stubUpstreams({ [KEYED_URL]: { body: PARTIAL }, [OVERPASS_DE]: { body: PARTIAL } });
+    const res = await search(MILAN, workerEnv({ put }));
+    expect(res.status).toBe(504);
+    expect(res.headers.get('Cache-Control')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it('is not fooled by an OSM tag carrying the same words', async () => {
+    const body = '{"elements":[{"type":"way","tags":{"remark":"runtime error: none"}}]}';
+    const calls = stubUpstreams({ [KEYED_URL]: { body } });
+    const res = await search(MILAN);
+    expect(calls).toHaveLength(1);
+    expect(res.status).toBe(200);
+  });
+});
+
+describe('overpass-cache late write', () => {
+  it('answers without waiting for KV', async () => {
+    const put = vi.fn(() => new Promise(() => {}));
+    stubUpstreams({ [KEYED_URL]: {} });
+    const ctx = workerContext();
+    const res = await search(MILAN, workerEnv({ put }), ctx);
+    expect(res.status).toBe(200);
+    expect(ctx.pending).toHaveLength(1);
   });
 });
