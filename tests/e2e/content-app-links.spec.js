@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // Content pages report which link took a reader into the app. The click
 // leaves the page, so the events are collected on the test side.
@@ -8,10 +8,6 @@ async function collectEvents(page) {
   await page.exposeFunction('__track', (name, props) => { if (name) sent.push([name, props]); });
   await page.addInitScript(() => { window.umami = { track: (name, props) => window.__track(name, props) }; });
   return sent;
-}
-
-async function stubUpstreams(page) {
-  await page.route(/nominatim|photon|open-meteo|workers\.dev|stadiamaps|openfreemap/, route => route.abort());
 }
 
 const LINKS = [
@@ -25,7 +21,6 @@ const LINKS = [
 for (const [path, selector, link] of LINKS) {
   test(`${path} reports a click on its ${link} link into the app`, async ({ page }) => {
     const sent = await collectEvents(page);
-    await stubUpstreams(page);
     await page.goto(path);
 
     await page.locator(selector).click();
@@ -37,7 +32,6 @@ for (const [path, selector, link] of LINKS) {
 
 test('a link that stays on the content pages reports nothing', async ({ page }) => {
   const sent = await collectEvents(page);
-  await stubUpstreams(page);
   await page.goto('/lausanne/');
 
   await page.locator('.method a[href="/comment-ca-marche/"]').click();
@@ -49,14 +43,12 @@ test('a link that stays on the content pages reports nothing', async ({ page }) 
 // The app's logo leads back to the app in the language on screen.
 for (const path of ['/', '/en/', '/de/', '/it/', '/rm/']) {
   test(`the logo on ${path} links to ${path}`, async ({ page }) => {
-    await stubUpstreams(page);
     await page.goto(path);
     await expect(page.locator('#header-logo a')).toHaveAttribute('href', path);
   });
 }
 
 test('the route link is a filled button in both moods, like the 404 one', async ({ page }) => {
-  await stubUpstreams(page);
   const bg = (sel) => page.locator(sel).evaluate(el => getComputedStyle(el).backgroundColor);
 
   await page.goto('/lausanne/');

@@ -1,14 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // The language menu in the app's header: the button says the language on
 // screen, and opens the four others to its left, without the about drawer.
 
 const MOBILE = { width: 390, height: 844 };
 const TARGET = 44;
-
-test.beforeEach(async ({ page }) => {
-  await page.route(/nominatim|photon|open-meteo|workers\.dev|stadiamaps|openfreemap/, route => route.abort());
-});
 
 test('the button names the language on screen and opens the four others', async ({ page }) => {
   await page.goto('/');

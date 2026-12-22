@@ -1,19 +1,14 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // The city pages' JSON-LD must say what the page says: every FAQ question and
 // answer on screen word for word, the method included, a two-level breadcrumb,
 // and the graph's nodes linked by @id.
-
-async function stubUpstreams(page) {
-  await page.route(/nominatim|photon|open-meteo|workers\.dev|stadiamaps|openfreemap/, route => route.abort());
-}
 
 // frTypo puts no-break spaces in the visible text only.
 const norm = text => text.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 
 for (const [path, name] of [['/lausanne/', 'Lausanne'], ['/geneve/', 'Genève']]) {
   test(`${path} marks up what it shows`, async ({ page }) => {
-    await stubUpstreams(page);
     await page.goto(path);
     const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
     const byType = type => graph.find(node => node['@type'] === type);

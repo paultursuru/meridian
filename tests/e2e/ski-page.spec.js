@@ -1,12 +1,8 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { AxeBuilder } from '@axe-core/playwright';
 
 // The ski page, French and English: linked to each other only, marked up as it
 // reads, accessible, and no wider than a small phone.
-
-async function stubUpstreams(page) {
-  await page.route(/nominatim|photon|open-meteo|workers\.dev|stadiamaps|openfreemap/, route => route.abort());
-}
 
 // frTypo puts no-break spaces in the visible text only.
 const norm = text => text.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
@@ -14,7 +10,6 @@ const norm = text => text.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 const RESORTS = ['Leysin', 'Les Mosses', 'Villars-Gryon', 'Les Diablerets', 'Glacier 3000'];
 
 test('/ski/ contracts the article of the plural resort names', async ({ page }) => {
-  await stubUpstreams(page);
   await page.goto('/ski/');
   const text = norm(await page.locator('main').textContent());
   expect(text).not.toMatch(/(^|\s)(à|de) Les /);
@@ -25,7 +20,6 @@ test('/ski/ contracts the article of the plural resort names', async ({ page }) 
 for (const path of ['/ski/', '/en/ski/']) {
   test.describe(path, () => {
     test.beforeEach(async ({ page }) => {
-      await stubUpstreams(page);
       await page.goto(path);
     });
 
