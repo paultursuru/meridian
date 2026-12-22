@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // Review #2 §1.1: a total buildings-fetch failure used to render a confident
 // sun/shade split with zero disclosure (heightStats([]) === null silently
@@ -12,20 +12,8 @@ const END = '48.8606,2.3376';
 const SEARCH_URL = `/en/?from=${START}&to=${END}&dt=2026-07-28T14:00`;
 
 async function mockUpstreams(page, { buildingsStatus = 200 } = {}) {
-  // Vector tiles blocked, style and glyphs left alone: buildings now come from
-  // the basemap first, so without this the mocked Overpass response below is
-  // never the one under test. Blocking /data/ leaves the map itself working
-  // and makes querySourceFeatures come back empty, which is the real "tiles
-  // can't answer" case the Overpass fallback exists for.
-  await page.route('https://tiles.stadiamaps.com/data/**', route => route.abort());
-  // And the fallback's: when Stadia refuses the style (a 429 under a busy run),
-  // the app reads its buildings from OpenFreeMap instead.
-  await page.route('https://tiles.openfreemap.org/planet**', route => route.abort());
   await page.route('https://nominatim.openstreetmap.org/**', route => route.fulfill({
     json: { display_name: 'Paris, France', address: { country_code: 'fr' } },
-  }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
   }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [{

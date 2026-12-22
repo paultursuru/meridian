@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // §2 step 3: buildings used to block on Promise.all([buildings, vegetation]),
 // so a slow/failing Overpass vegetation call delayed the whole drawer even
@@ -19,20 +19,8 @@ const BUILDINGS_ELEMENTS = [
 ];
 
 async function mockCommon(page) {
-  // Buildings are read from the basemap's vector tiles before Overpass now, so
-  // block the tile data: querySourceFeatures then comes back empty and the
-  // Overpass mock below is the path under test (same fix as
-  // silent-data-failure.spec.js). Style and glyphs are left alone, the map
-  // still renders.
-  await page.route('https://tiles.stadiamaps.com/data/**', route => route.abort());
-  // And the fallback's: when Stadia refuses the style (a 429 under a busy run),
-  // the app reads its buildings from OpenFreeMap instead.
-  await page.route('https://tiles.openfreemap.org/planet**', route => route.abort());
   await page.route('https://nominatim.openstreetmap.org/**', route => route.fulfill({
     json: { display_name: 'Paris, France', address: { country_code: 'fr' } },
-  }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
   }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [{
