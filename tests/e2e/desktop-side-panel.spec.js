@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // From 900px up the results dock as a side panel to the left of the map
 // instead of stretching the bottom sheet across the window. What these pin is
@@ -17,9 +17,6 @@ async function mockUpstreams(page) {
   await page.route('https://nominatim.openstreetmap.org/**', route => route.fulfill({
     json: { display_name: 'Lausanne, Suisse', address: { country_code: 'ch' } },
   }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [
       {
@@ -32,12 +29,6 @@ async function mockUpstreams(page) {
       },
     ] },
   }));
-  await page.route('**/api/overpass**', route =>
-    route.fulfill({ json: { elements: [] } }));
-  await page.route('**/api/buildings**', route =>
-    route.fulfill({ json: { buildings: [] } }));
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
 }
 
 async function search(page, viewport) {

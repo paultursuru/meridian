@@ -37,7 +37,7 @@ async function mockUpstreams(context) {
   // The Workers, which the browser sees as same-origin paths. No default route
   // to draw: a spec that searches brings its own geometry.
   await context.route('**/api/route**', route => route.abort());
-  await context.route('**/api/buildings**', route => route.fulfill({ json: { buildings: [] } }));
+  await context.route('**/api/buildings**', route => route.fulfill({ json: [] }));
   await context.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
 }
 

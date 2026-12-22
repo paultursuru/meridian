@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // Two routes past what the building data can take, each on its own path:
 // Mississauga -> Toronto is past the map-tile grid ceiling abroad, Lausanne ->
@@ -52,9 +52,6 @@ async function mockUpstreams(page, { country, countryName, place, from, to, via 
       properties: { name: place, country: countryName, countrycode: country.toUpperCase() },
     }] } });
   });
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({ json: { features: [
     routeFeature(from, to),
     routeFeature(from, via, to),
@@ -68,8 +65,6 @@ async function mockUpstreams(page, { country, countryName, place, from, to, via 
     requests.swissBuildings++;
     return route.fulfill({ status: 400, json: { error: 'bbox too large' } });
   });
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
   return requests;
 }
 

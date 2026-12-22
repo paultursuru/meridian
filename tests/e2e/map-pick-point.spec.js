@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // Clicking the map offers to use that spot as the start or the end, so a walk
 // can be planned without typing an address. The parts worth pinning are the
@@ -14,8 +14,6 @@ const LAUSANNE = '/?';
 async function mockGeo(page, { reverse = { display_name: 'Rue de Bourg 12, Lausanne, Suisse', address: { country_code: 'ch', road: 'Rue de Bourg', house_number: '12', city: 'Lausanne', country: 'Suisse' } }, reverseStatus = 200 } = {}) {
   await page.route('https://nominatim.openstreetmap.org/reverse**', route =>
     reverseStatus === 200 ? route.fulfill({ json: reverse }) : route.fulfill({ status: reverseStatus, body: '' }));
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
 }
 
 async function ready(page) {
@@ -145,9 +143,6 @@ test('the menu reports the pick', async ({ page }) => {
 
 test('clicking a drawn route selects it instead of offering to pick a point', async ({ page }) => {
   await mockGeo(page);
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [
       { geometry: { type: 'LineString', coordinates: [[6.6323, 46.5197, 400], [6.6360, 46.5220, 400], [6.6400, 46.5250, 400]] },
@@ -156,10 +151,6 @@ test('clicking a drawn route selects it instead of offering to pick a point', as
         properties: { summary: { distance: 1000, duration: 780 } } },
     ] },
   }));
-  await page.route('**/api/overpass**', route =>
-    route.fulfill({ json: { elements: [] } }));
-  await page.route('**/api/buildings**', route =>
-    route.fulfill({ json: { buildings: [] } }));
 
   await page.goto('/?from=46.5197,6.6323&to=46.5250,6.6400&dt=2026-07-28T14:00');
   await expect(page.locator('#results')).toHaveClass(/on/, { timeout: 20_000 });

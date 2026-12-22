@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // map.js (Leaflet + MapLibre) is the heaviest chunk, and on a mid-range phone
 // it lands seconds after the form shows. The form used to wait for it, so
@@ -21,18 +21,10 @@ async function mockUpstreams(page) {
     geometry: { type: 'Point', coordinates: [LAUSANNE.lng, LAUSANNE.lat] },
     properties: { name: 'Gare de Lausanne', city: 'Lausanne', country: 'Suisse', countrycode: 'CH' },
   }] } }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({ json: { features: [{
     geometry: { type: 'LineString', coordinates: [[LAUSANNE.lng, LAUSANNE.lat, 0], [RENENS.lng, RENENS.lat, 0]] },
     properties: { summary: { distance: 2400, duration: 1900 } },
   }] } }));
-  await page.route('**/api/buildings**', route => route.fulfill({ json: [] }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
-  // An empty style: no tiles, so nothing can stand in for the mocks above.
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
 }
 
 // The dev server serves map.js as its own module: held until released.

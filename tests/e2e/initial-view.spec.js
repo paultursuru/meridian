@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // In the Swiss timezone the map opens on a city picked by the browser's
 // language, with no IP lookup. Read through the autocomplete's anchor, which
@@ -15,8 +15,6 @@ async function anchorOnceLoaded(page) {
     asked.push(new URL(route.request().url()));
     return route.fulfill({ json: { features: [] } });
   });
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
   await page.goto('/');
   await expect(page.locator('#map-splash')).toHaveClass(/hidden/, { timeout: 20_000 });
   await page.fill('#inp-start', 'gare');

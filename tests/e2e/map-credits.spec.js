@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // Under the drawer layout, the results drawer covers the bottom of the map,
 // where Leaflet puts its attribution. The credits move to a band at the bottom
@@ -30,8 +30,6 @@ async function mockUpstreams(page) {
       },
     ] },
   }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
-  await page.route('**/api/buildings**', route => route.fulfill({ json: { buildings: [] } }));
   // Image tiles that draw, so the vector map never boots: its empty mock style
   // would credit nobody, and the test would read an empty attribution.
   await page.route('https://tiles.stadiamaps.com/**', route =>
