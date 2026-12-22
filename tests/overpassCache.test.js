@@ -165,6 +165,25 @@ describe('overpass-cache runtime errors', () => {
   });
 });
 
+describe('overpass-cache logs', () => {
+  it('records each failed attempt, without the key or the query', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    stubUpstreams({ [KEYED_URL]: { status: 503 }, [OVERPASS_DE]: {} });
+    await search(MILAN);
+    const logged = warn.mock.calls.flat().join(' ');
+    expect(logged).toContain('api.overpass.ch=503');
+    expect(logged).not.toContain(SECRET_KEY);
+    expect(logged).not.toContain('45.4');
+  });
+
+  it('stays quiet when the first instance answers', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    stubUpstreams({ [KEYED_URL]: {} });
+    await search(MILAN);
+    expect(warn).not.toHaveBeenCalled();
+  });
+});
+
 describe('overpass-cache late write', () => {
   it('answers without waiting for KV', async () => {
     const put = vi.fn(() => new Promise(() => {}));

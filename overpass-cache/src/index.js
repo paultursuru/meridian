@@ -65,6 +65,9 @@ export default {
     const upstreams = upstreamsFor(extractBbox(query), env);
     const { text, status, upstream, trail } = await fetchFromUpstreams(upstreams, body);
 
+    // The trail names hosts, never the keyed URL or the query.
+    if (status !== 200 || trail.includes(',')) console.warn('overpass-cache: upstream failed', trail);
+
     // On ne met en cache que les vraies réponses JSON réussies, jamais une
     // erreur ou une page HTML d'Overpass (sinon on cacherait une panne 30 jours).
     if (status === 200) {

@@ -5,3 +5,12 @@ compatibility_date = "2025-01-01"
 [[kv_namespaces]]
 binding = "OVERPASS_CACHE"
 id = "ecccd596914e4a8bbd2afcc76dfb7a23"
+
+# Only what the code logs itself: invocation logs keep request headers, visitor
+# IP included, and the URL.
+[observability]
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false

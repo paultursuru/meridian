@@ -13,3 +13,12 @@ bucket_name = "swissbuildings-tiles"
 # namespace itself (SWISSBUILDINGS_CACHE, id 96740bd6ad9144cfbcf6dfcd42a8dfdc)
 # is left alone in the dashboard, just unused — deleting it is a separate,
 # deliberate cleanup, not done as part of this change.
+
+# Only what the code logs itself: invocation logs keep request headers, visitor
+# IP included, and the URL.
+[observability]
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
