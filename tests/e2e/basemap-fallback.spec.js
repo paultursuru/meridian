@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // Once its quota is spent, Stadia answers 429 to everything until the 1st and
 // the map goes blank. The map then switches to OpenFreeMap, once. Both are

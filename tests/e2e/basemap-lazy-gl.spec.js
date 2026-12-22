@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // That "later" really is later: no WebGL context until someone touches the
 // map. Without a GPU, MapLibre rasterises on the CPU, which was seconds of

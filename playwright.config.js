@@ -18,8 +18,12 @@ export default defineConfig({
     serviceWorkers: 'block',
     // No test reaches the real analytics server: how fast it answers would
     // decide when `load` fires, and a route drawn before that hides the form
-    // some specs wait for. page.route() still sees these requests first.
-    launchOptions: { args: ['--host-resolver-rules=MAP stats.meridian-way.ch ~NOTFOUND'] },
+    // some specs wait for. Nor the real tile hosts, in case a request from the
+    // vector map's worker slips past the mocks. page.route() still sees these
+    // requests first.
+    launchOptions: { args: ['--host-resolver-rules=' + [
+      'stats.meridian-way.ch', 'tiles.stadiamaps.com', 'tiles.openfreemap.org',
+    ].map(host => `MAP ${host} ~NOTFOUND`).join(',')] },
     // The same browser on every machine: CI's UTC and a Mac's own timezone and
     // language opened the map on different cities, and only one of them made
     // the first fit an animated zoom. A French-speaking Swiss visitor, the
