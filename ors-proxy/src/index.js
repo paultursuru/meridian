@@ -59,15 +59,16 @@ export default {
     const text = await upstream.text();
 
     // Statut transmis tel quel : le front retry déjà les 429/503/504.
-    // On ne met jamais une erreur en cache.
-    if (upstream.ok) {
+    // On ne met jamais une erreur en cache, même servie en 200.
+    const cacheable = upstream.ok && hasRoutes(text);
+    if (cacheable) {
       await env.ORS_CACHE.put(cacheKey, text, { expirationTtl: TTL });
     }
 
     return withCors(
       json(
         text,
-        { 'X-Cache': 'MISS', ...(upstream.ok ? { 'Cache-Control': CACHE_CONTROL } : {}) },
+        { 'X-Cache': 'MISS', ...(cacheable ? { 'Cache-Control': CACHE_CONTROL } : {}) },
         upstream.status,
       ),
       origin,
@@ -76,6 +77,15 @@ export default {
 };
 
 // --- petites fonctions utilitaires ---
+
+// A maintenance page served with a 200 would otherwise stay 7 days on a route.
+function hasRoutes(text) {
+  try {
+    return JSON.parse(text).features?.length > 0;
+  } catch {
+    return false;
+  }
+}
 
 function json(text, extraHeaders = {}, status = 200) {
   return new Response(text, {

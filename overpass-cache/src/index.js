@@ -31,9 +31,12 @@ const TTL = 60 * 60 * 24 * 30; // 30 jours en secondes
 // Même durée que TTL, pour que le navigateur ne redemande pas une réponse que
 // KV a déjà. Jamais posé sur une erreur : un 504 caché serait pire que le 504.
 const CACHE_CONTROL = `public, max-age=${TTL}`;
+// A query that runs out of time or memory still answers 200, with partial data
+// and this as the last key. Anchored to the end: an OSM tag can't match.
+const RUNTIME_ERROR = /"remark"\s*:\s*"runtime error:(?:\\.|[^"\\])*"\s*\}\s*$/;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin');
 
     // Réponse au "preflight" CORS du navigateur (si jamais il en envoie un)
@@ -65,12 +68,10 @@ export default {
     // On ne met en cache que les vraies réponses JSON réussies, jamais une
     // erreur ou une page HTML d'Overpass (sinon on cacherait une panne 30 jours).
     if (status === 200) {
+      // Written after the answer has left: a large one took seconds to store.
       // KV refuses a value over 25 MiB by throwing. The answer is still good.
-      try {
-        await env.OVERPASS_CACHE.put(cacheKey, text, { expirationTtl: TTL });
-      } catch (err) {
-        console.warn('overpass-cache: answer not cached', err);
-      }
+      ctx.waitUntil(env.OVERPASS_CACHE.put(cacheKey, text, { expirationTtl: TTL })
+        .catch(err => console.warn('overpass-cache: answer not cached', err)));
     }
 
     return withCors(
@@ -155,14 +156,15 @@ async function fetchFromUpstreams(upstreams, body) {
       last = { text: 'upstream unreachable', status: 502, upstream: host };
       continue;
     }
-    const isHtmlError = text.trimStart().startsWith('<');
-    // An HTML body on a 200 is Overpass reporting a failure (a dispatcher
-    // timeout, say), so the trail records what it really was, not the 200.
-    const effective = isHtmlError ? 504 : res.status;
+    // An HTML body or a runtime-error remark on a 200 is Overpass reporting a
+    // failure (a dispatcher timeout, say), so the trail records what it really
+    // was, not the 200. Only the tail is searched: bodies reach megabytes.
+    const failed = text.trimStart().startsWith('<') || RUNTIME_ERROR.test(text.slice(-2000));
+    const effective = failed ? 504 : res.status;
     note(effective);
-    if (res.ok && !isHtmlError) return { text, status: 200, upstream: host, trail: trail.join(',') };
+    if (res.ok && !failed) return { text, status: 200, upstream: host, trail: trail.join(',') };
     last = { text, status: effective, upstream: host };
-    if (!isHtmlError && !RETRYABLE_STATUS.has(res.status)) break;
+    if (!failed && !RETRYABLE_STATUS.has(res.status)) break;
   }
   return { ...last, trail: trail.join(',') };
 }
