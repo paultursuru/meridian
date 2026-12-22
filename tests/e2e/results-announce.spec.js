@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { AxeBuilder } from '@axe-core/playwright';
 
 // A search is announced once, in one sentence, through #status. The results
@@ -27,10 +27,6 @@ async function mockUpstreams(page) {
       },
     ] },
   }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
-  await page.route('**/api/buildings**', route => route.fulfill({ json: { buildings: [] } }));
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
   await page.clock.setFixedTime(new Date('2026-08-13T08:00:00+02:00'));
   await page.route('https://api.open-meteo.com/**', route => route.fulfill({ json: { hourly: null } }));
 }

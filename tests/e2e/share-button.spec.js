@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // The share button carries a short label next to its icon, drops it where the
 // drawer is too short to hold it above the tabs, and hands the current link to
@@ -15,21 +15,12 @@ async function mockUpstreams(page) {
   await page.route('https://nominatim.openstreetmap.org/**', route => route.fulfill({
     json: { display_name: 'Lausanne, Suisse', address: { country_code: 'ch' } },
   }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [ROUTE_A, ROUTE_B].map((coordinates, i) => ({
       geometry: { type: 'LineString', coordinates },
       properties: { summary: { distance: 900 + i * 100, duration: 700 + i * 80 } },
     })) },
   }));
-  await page.route('**/api/overpass**', route =>
-    route.fulfill({ json: { elements: [] } }));
-  await page.route('**/api/buildings**', route =>
-    route.fulfill({ json: { buildings: [] } }));
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
 }
 
 async function search(page, { lang = '', width = 390, height = 844 } = {}) {

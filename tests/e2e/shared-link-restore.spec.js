@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // A shared link waits on two reverse geocodes before its search starts. The
 // about panel, the locate control and Back must answer during that wait, and
@@ -21,9 +21,6 @@ async function mockUpstreams(page) {
     await gate;
     await route.fulfill({ json: { display_name: 'Lausanne, Suisse', address: { country_code: 'ch' } } });
   });
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => {
     counts.ors++;
     return route.fulfill({
@@ -33,12 +30,6 @@ async function mockUpstreams(page) {
       })) },
     });
   });
-  await page.route('**/api/overpass**', route =>
-    route.fulfill({ json: { elements: [] } }));
-  await page.route('**/api/buildings**', route =>
-    route.fulfill({ json: { buildings: [] } }));
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
   return { counts, release: () => release() };
 }
 

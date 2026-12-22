@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // The hardware Back button and iOS's swipe-back undo the search. A search
 // started from the empty app pushes one history entry carrying its share URL;
@@ -88,15 +88,6 @@ async function mockUpstreams(page, { orsStatus = 200 } = {}) {
     await held.overpass;
     return route.fulfill({ json: { elements: [] } });
   });
-  await page.route('**/api/buildings**', route => route.fulfill({
-    json: { buildings: [] },
-  }));
-  // Buildings are mocked above, so the tiles must be blocked too or the real
-  // basemap answers over them. An empty style keeps the map "loaded" without a
-  // network call.
-  await page.route('https://tiles.stadiamaps.com/**', route => route.fulfill({
-    json: { version: 8, sources: {}, layers: [] },
-  }));
   return held;
 }
 

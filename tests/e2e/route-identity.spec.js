@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // The two routes used to share one gradient and differ only by opacity, so the
 // map never said which line was the sunny one. Now the selected route is drawn
@@ -17,21 +17,12 @@ async function mockUpstreams(page, routes) {
   await page.route('https://nominatim.openstreetmap.org/**', route => route.fulfill({
     json: { display_name: 'Lausanne, Suisse', address: { country_code: 'ch' } },
   }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: routes.map((coordinates, i) => ({
       geometry: { type: 'LineString', coordinates },
       properties: { summary: { distance: 900 + i * 100, duration: 700 + i * 80 } },
     })) },
   }));
-  await page.route('**/api/overpass**', route =>
-    route.fulfill({ json: { elements: [] } }));
-  await page.route('**/api/buildings**', route =>
-    route.fulfill({ json: { buildings: [] } }));
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
 }
 
 async function search(page, routes = [ROUTE_A, ROUTE_B]) {

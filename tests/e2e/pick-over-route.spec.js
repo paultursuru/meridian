@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // A point changed while routes are on screen: they no longer match the
 // fields, so the search goes, leaving no stray pins or tracks. A point from
@@ -38,18 +38,12 @@ async function mockUpstreams(page) {
       properties: { name: q, city: 'Lausanne', countrycode: 'CH', country: 'Suisse' },
     }] } });
   });
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [
       { geometry: { type: 'LineString', coordinates: line(46.522, 6.636) }, properties: { summary: { distance: 900, duration: 700 } } },
       { geometry: { type: 'LineString', coordinates: line(46.524, 6.634) }, properties: { summary: { distance: 1000, duration: 780 } } },
     ] },
   }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
-  await page.route('**/api/buildings**', route => route.fulfill({ json: { buildings: [] } }));
-  await page.route('https://tiles.stadiamaps.com/**', route => route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
 }
 
 // A search typed into the empty app, which pushes its own history entry.

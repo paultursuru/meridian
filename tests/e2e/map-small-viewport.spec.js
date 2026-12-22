@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // Sentry JAVASCRIPT-ASTRO-E, 352 events: "Invalid LatLng object: (NaN, NaN)",
 // thrown from Leaflet's own requestAnimationFrame resize handler with no app
@@ -34,9 +34,6 @@ async function mockUpstreams(page, { coordinates, distance = 2200 } = {}) {
   await page.route('https://nominatim.openstreetmap.org/**', route => route.fulfill({
     json: { display_name: 'Paris, France', address: { country_code: 'fr' } },
   }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [{
       geometry: {
@@ -46,12 +43,6 @@ async function mockUpstreams(page, { coordinates, distance = 2200 } = {}) {
       properties: { summary: { distance, duration: 1800 } },
     }] },
   }));
-  await page.route('**/api/overpass**', route =>
-    route.fulfill({ json: { elements: [] } }));
-  // The vector basemap is irrelevant to the projection maths and would other-
-  // wise pull tiles over the network on every run.
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
 }
 
 // Sanity check that the route actually reached the map: the corruption itself

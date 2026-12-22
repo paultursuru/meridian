@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // What a keyboard reaches once a search is on screen: nothing hidden, and
 // nothing below the screen without the sheet opening to show it.
@@ -23,7 +23,6 @@ async function mockUpstreams(page) {
       },
     ] },
   }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
   // One swisstopo building, the Worker's shape: the coverage note then folds
   // its details under a summary, the sheet's only focusable below the fold.
   const verts = [[46.5221, 6.6361], [46.5221, 6.6363], [46.5223, 6.6363], [46.5223, 6.6361]]
@@ -31,8 +30,6 @@ async function mockUpstreams(page) {
   await page.route('**/api/buildings**', route => route.fulfill({
     json: [{ centroid: { lat: 46.5222, lng: 6.6362 }, height: 12, verts, radius: 12, hasHeight: true }],
   }));
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
   await page.clock.setFixedTime(new Date('2026-08-13T08:00:00+02:00'));
   await page.route('https://api.open-meteo.com/**', route => route.fulfill({ json: { hourly: null } }));
 }

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // On a phone, a result folds the search form into one line, so the map gets
 // the room. The line opens the form again; an arrow folds it back.
@@ -21,18 +21,12 @@ async function mockUpstreams(page) {
     const [lat, lon] = (/ouchy/i.test(q) ? END : START).split(',');
     return route.fulfill({ json: [{ lat, lon, display_name: q, address: { country_code: 'ch' } }] });
   });
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [
       { geometry: { type: 'LineString', coordinates: line(46.522, 6.636) }, properties: { summary: { distance: 900, duration: 700 } } },
       { geometry: { type: 'LineString', coordinates: line(46.524, 6.634) }, properties: { summary: { distance: 1000, duration: 780 } } },
     ] },
   }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
-  await page.route('**/api/buildings**', route => route.fulfill({ json: { buildings: [] } }));
-  await page.route('https://tiles.stadiamaps.com/**', route => route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
   await page.route('https://photon.komoot.io/**', route => route.fulfill({ json: { features: [{
     geometry: { type: 'Point', coordinates: [6.6264, 46.5076] },
     properties: { name: 'Ouchy', city: 'Lausanne', countrycode: 'CH', country: 'Suisse' },

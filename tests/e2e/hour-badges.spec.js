@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { AxeBuilder } from '@axe-core/playwright';
 
 // On mobile, the notes that change how to read an hour (overcast sky, very
@@ -27,10 +27,6 @@ async function mockUpstreams(page) {
       },
     ] },
   }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
-  await page.route('**/api/buildings**', route => route.fulfill({ json: { buildings: [] } }));
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
   // The app only asks for a forecast within its window: the page's clock is
   // set to that morning. Hours are unix seconds, as the app requests them.
   await page.clock.setFixedTime(new Date('2026-08-13T08:00:00+02:00'));

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // The "what do I do?" button on the empty app opens a demo: a real search from
 // Lausanne station to the Olympic Museum at a fixed summer afternoon, with a
@@ -26,10 +26,6 @@ async function mockUpstreams(page) {
   await page.route('https://nominatim.openstreetmap.org/reverse**', route => route.fulfill({
     json: { display_name: 'Lausanne, Suisse', address: { country_code: 'ch' } },
   }));
-  await page.route('https://photon.komoot.io/**', route => route.fulfill({ json: { features: [] } }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({ json: { features: [
     {
       geometry: { type: 'LineString', coordinates: [[6.6291, 46.5167, 400], [6.6300, 46.5120, 400], [6.6339, 46.5086, 400]] },
@@ -40,13 +36,6 @@ async function mockUpstreams(page) {
       properties: { summary: { distance: 1500, duration: 1140 } },
     },
   ] } }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
-  await page.route('**/api/buildings**', route => route.fulfill({
-    json: { buildings: [] },
-  }));
-  await page.route('https://tiles.stadiamaps.com/**', route => route.fulfill({
-    json: { version: 8, sources: {}, layers: [] },
-  }));
 }
 
 // Umami never loads here, so stand one up before the app's module runs.

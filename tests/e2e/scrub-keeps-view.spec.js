@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // Zooming on a street, then sliding the time to watch its shade move, is the
 // gesture the app invites. Every scrubber tick used to refit the map on the
@@ -20,7 +20,6 @@ async function captureEvents(page) {
     window.__events = [];
     window.umami = { track: (name, data) => window.__events.push({ name, data }) };
   });
-  await page.route('https://stats.meridian-way.ch/**', route => route.abort());
 }
 
 const eventsOfType = (page, name) => page.evaluate(n => window.__events.filter(e => e.name === n), name);
@@ -29,23 +28,16 @@ async function mockUpstreams(page, { vegetation = Promise.resolve() } = {}) {
   await page.route('https://nominatim.openstreetmap.org/**', route => route.fulfill({
     json: { display_name: 'Lausanne, Suisse', address: { country_code: 'ch' } },
   }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [ROUTE_A, ROUTE_B].map((coordinates, i) => ({
       geometry: { type: 'LineString', coordinates },
       properties: { summary: { distance: 900 + i * 100, duration: 700 + i * 80 } },
     })) },
   }));
-  await page.route('**/api/buildings**', route => route.fulfill({ json: [] }));
   await page.route('**/api/overpass**', async route => {
     await vegetation;
     return route.fulfill({ json: { elements: [] } });
   });
-  // An empty style: no tiles, so nothing can stand in for the mocks above.
-  await page.route('https://tiles.stadiamaps.com/**', route =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }));
 }
 
 async function open(page) {
