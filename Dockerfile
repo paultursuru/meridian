@@ -8,21 +8,21 @@ RUN npm run build && find dist -name "*.map" -delete
 FROM nginx:alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
 # A template: the image's entrypoint renders it into conf.d at start. The
-# filter keeps envsubst off nginx's own $variables, and the empty default
-# keeps nginx starting when the secret isn't set (the Worker then sees
-# every visitor as one IP).
+# filter keeps envsubst off nginx's own $variables, and the empty defaults
+# keep nginx starting when a secret isn't set (without EDGE_SECRET the Worker
+# sees every visitor as one IP, without ORS_KEY there is no ORS fallback).
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 # njs picks the Markdown copy of a page for `Accept: text/markdown`. The module
 # is in the image but only loads from the main context of nginx.conf.
 RUN sed -i '1i load_module modules/ngx_http_js_module.so;' /etc/nginx/nginx.conf
 COPY nginx/negotiate.js /etc/nginx/njs/negotiate.js
-ENV NGINX_ENVSUBST_FILTER=EDGE_SECRET EDGE_SECRET=""
+ENV NGINX_ENVSUBST_FILTER="EDGE_SECRET|ORS_KEY" EDGE_SECRET="" ORS_KEY=""
 # Fail the build, not the deploy, if nginx can't serve with this config: render
 # the template as the entrypoint will, test it, start it for two requests (a
 # missing njs function only fails on the first request, not in `nginx -t`),
 # then put the stock file back.
 RUN cp /etc/nginx/conf.d/default.conf /tmp/default.conf.stock \
- && envsubst '${EDGE_SECRET}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf \
+ && envsubst '${EDGE_SECRET} ${ORS_KEY}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf \
  && nginx -t \
  && nginx \
  && wget -qO- --header 'Accept: text/markdown' http://127.0.0.1:8080/ | grep -q '^title:' \
