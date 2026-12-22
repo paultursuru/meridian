@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 // Reported 2026-08-06: scrubbing into the grazing-sun window made the note
 // appear, which grew the *expanded* drawer under a scrubber that stayed where
@@ -28,9 +28,6 @@ async function mockUpstreams(page) {
   await page.route('https://nominatim.openstreetmap.org/**', route => route.fulfill({
     json: { display_name: 'Lausanne, Suisse', address: { country_code: 'ch' } },
   }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [
       {
@@ -42,12 +39,6 @@ async function mockUpstreams(page) {
         properties: { summary: { distance: 1000, duration: 780 } },
       },
     ] },
-  }));
-  await page.route('**/api/overpass**', route => route.fulfill({
-    json: { elements: [] },
-  }));
-  await page.route('**/api/buildings**', route => route.fulfill({
-    json: { buildings: [] },
   }));
 }
 

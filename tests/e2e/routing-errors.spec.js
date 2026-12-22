@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 // Signalé le 2026-08-05 : un utilisateur tape "lausanne gare" et "ouchy", et
 // reçoit "Erreur : ORS 400". Deux problèmes empilés.
@@ -26,10 +26,6 @@ async function mockUpstreams(page, { orsStatus = 200, endPoint = RENENS } = {}) 
       json: [{ lat: String(hit.lat), lon: String(hit.lng), display_name: q, address: { country_code: 'ch' } }],
     });
   });
-  await page.route('https://photon.komoot.io/**', route => route.fulfill({ json: { features: [] } }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => {
     if (orsStatus !== 200) {
       return route.fulfill({
@@ -42,8 +38,6 @@ async function mockUpstreams(page, { orsStatus = 200, endPoint = RENENS } = {}) 
       properties: { summary: { distance: 2400, duration: 1900 } },
     }] } });
   });
-  await page.route('**/api/buildings**', route => route.fulfill({ json: { buildings: [] } }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
 }
 
 async function waitForApp(page) {

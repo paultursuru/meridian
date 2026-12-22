@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 // The whole point of X-Upstream is that it reaches the analytics event: which
 // Overpass instance serves production is otherwise only answerable by
@@ -12,12 +12,6 @@ const DAY = '2026-08-12T15:00';
 const NIGHT = '2026-08-12T23:00';
 
 async function mockUpstreams(page, overpassHeaders) {
-  await page.route('https://nominatim.openstreetmap.org/**', route => route.fulfill({
-    json: { display_name: 'Lausanne', address: { country_code: 'ch' } },
-  }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [
       {
@@ -29,9 +23,6 @@ async function mockUpstreams(page, overpassHeaders) {
         properties: { summary: { distance: 1000, duration: 780 } },
       },
     ] },
-  }));
-  await page.route('**/api/buildings**', route => route.fulfill({
-    json: { buildings: [] },
   }));
   await page.route('**/api/overpass**', route => route.fulfill({
     status: 200,

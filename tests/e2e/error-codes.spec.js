@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 // Every user-facing error must reach the Umami event with a code rather than
 // 'unknown'. Both ends are asserted: the toast and the payload.
@@ -6,14 +6,13 @@ import { test, expect } from '@playwright/test';
 const LAUSANNE = { lat: 46.5171, lng: 6.6331 };
 const RENENS = { lat: 46.5373, lng: 6.5853 };
 
-// Spy on window.umami and block the real script so it cannot overwrite the
-// spy. What is under test is our call sites, not Umami's delivery.
+// Spy on window.umami; the shared fixture blocks the real script, which would
+// overwrite the spy. What is under test is our call sites, not Umami's delivery.
 async function captureEvents(page) {
   await page.addInitScript(() => {
     window.__events = [];
     window.umami = { track: (name, data) => window.__events.push({ name, data }) };
   });
-  await page.route('https://stats.meridian-way.ch/**', route => route.abort());
 }
 
 function eventsOfType(page, name) {
@@ -35,10 +34,6 @@ async function mockUpstreams(page, { orsStatus = 200, orsFeatures, unknownQuery 
       address: { road: 'Place de la Riponne', city: 'Lausanne', country: 'Suisse', country_code: 'ch' },
     },
   }));
-  await page.route('https://photon.komoot.io/**', route => route.fulfill({ json: { features: [] } }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => {
     if (orsStatus !== 200) return route.fulfill({ status: orsStatus, json: { error: { message: 'upstream' } } });
     return route.fulfill({ json: { features: orsFeatures ?? [{
@@ -46,8 +41,6 @@ async function mockUpstreams(page, { orsStatus = 200, orsFeatures, unknownQuery 
       properties: { summary: { distance: 2400, duration: 1900 } },
     }] } });
   });
-  await page.route('**/api/buildings**', route => route.fulfill({ json: { buildings: [] } }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
 }
 
 async function waitForApp(page) {

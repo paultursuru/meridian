@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 // The install banner used to appear as soon as the browser said the app was
 // installable, which is on page load, before the user has seen a single route.
@@ -19,18 +19,12 @@ async function mockUpstreams(page) {
       json: [{ lat: String(hit.lat), lon: String(hit.lng), display_name: q, address: { country_code: 'ch' } }],
     });
   });
-  await page.route('https://photon.komoot.io/**', route => route.fulfill({ json: { features: [] } }));
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
-    json: { hourly: { time: [], cloud_cover: [], temperature_2m: [] } },
-  }));
   await page.route('**/api/route**', route => route.fulfill({
     json: { features: [{
       geometry: { type: 'LineString', coordinates: [[START.lng, START.lat, 400], [6.575, 46.528, 400], [END.lng, END.lat, 400]] },
       properties: { summary: { distance: 2400, duration: 1900 } },
     }] },
   }));
-  await page.route('**/api/buildings**', route => route.fulfill({ json: { buildings: [] } }));
-  await page.route('**/api/overpass**', route => route.fulfill({ json: { elements: [] } }));
 }
 
 // Umami never loads here, so stand one up before the app's module runs.
