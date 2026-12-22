@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // The visit statistics switch, in the About panel and on the privacy page.
 // It writes the key Umami's tracker reads before every send. What this can't

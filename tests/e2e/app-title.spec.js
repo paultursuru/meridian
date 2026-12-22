@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // What a search result shows of each app page: a title that says what the
 // app does, with the name at the end, and one h1 that says the same. The
@@ -6,13 +6,8 @@ import { test, expect } from '@playwright/test';
 
 const PATHS = ['/', '/de/', '/it/', '/rm/', '/en/'];
 
-async function stubUpstreams(page) {
-  await page.route(/nominatim|photon|open-meteo|workers\.dev|stadiamaps|openfreemap/, route => route.abort());
-}
-
 for (const path of PATHS) {
   test(`${path} has one h1 saying what the app does, and the title adds the name`, async ({ page }) => {
-    await stubUpstreams(page);
     await page.goto(path);
 
     const h1 = page.getByRole('heading', { level: 1 });

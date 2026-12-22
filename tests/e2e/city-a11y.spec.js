@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { AxeBuilder } from '@axe-core/playwright';
 
 // WCAG rules on the city pages, in both moods and at both breakpoints. Lighthouse
@@ -13,7 +13,6 @@ for (const path of ['/lausanne/', '/geneve/']) {
     for (const [mood, label] of Object.entries(MOODS)) {
       test(`${path} passes the WCAG rules, ${mood} mood on ${device}`, async ({ page }) => {
         await page.setViewportSize(viewport);
-        await page.route(/nominatim|photon|open-meteo|workers\.dev|stadiamaps|openfreemap/, route => route.abort());
         await page.goto(path);
         // Mid-transition colours would fail for the wrong reason.
         await page.addStyleTag({ content: '*, *::before { transition: none !important; }' });

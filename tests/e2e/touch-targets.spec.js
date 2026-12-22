@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // On a phone, the form's controls take a 44px tap, the comfortable size; the
 // swap button, squeezed between the two fields, keeps at least the 24px WCAG
@@ -10,10 +10,6 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true
 
 const TARGET = 44;
 const FLOOR = 24;
-
-async function stubUpstreams(page) {
-  await page.route(/nominatim|photon|open-meteo|workers\.dev|stadiamaps|openfreemap/, route => route.abort());
-}
 
 // The points of a width x height box centred on the control that a tap does
 // not reach it from, with what gets the tap instead. Empty when the whole box
@@ -35,7 +31,6 @@ async function hitArea(locator, width = TARGET, height = width) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await stubUpstreams(page);
   await page.goto('/');
 });
 

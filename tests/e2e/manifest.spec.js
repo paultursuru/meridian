@@ -1,12 +1,8 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // Each language links its own manifest, so an app installed from /it/ opens
 // on /it/. Installing can't be driven from here: this pins what the browser
 // reads when it does.
-
-async function stubUpstreams(page) {
-  await page.route(/nominatim|photon|open-meteo|workers\.dev|stadiamaps/, route => route.abort());
-}
 
 async function manifestOf(page) {
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
@@ -18,7 +14,6 @@ async function manifestOf(page) {
 
 for (const [lang, path] of [['fr', '/'], ['de', '/de/'], ['it', '/it/'], ['rm', '/rm/'], ['en', '/en/']]) {
   test(`${path} links a manifest that opens the app in ${lang}`, async ({ page }) => {
-    await stubUpstreams(page);
     await page.goto(path);
     const { href, manifest } = await manifestOf(page);
 
@@ -38,7 +33,6 @@ test('the French manifest stays at /site.webmanifest', async ({ page }) => {
 
 for (const [path, href] of [['/de/about/', '/de/site.webmanifest'], ['/lausanne/', '/site.webmanifest']]) {
   test(`${path} links ${href}`, async ({ page }) => {
-    await stubUpstreams(page);
     await page.goto(path);
     expect((await manifestOf(page)).href).toBe(href);
   });

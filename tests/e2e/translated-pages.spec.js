@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { AxeBuilder } from '@axe-core/playwright';
 
 // The about and privacy pages sit on the same shell as the content pages:
@@ -7,14 +7,9 @@ import { AxeBuilder } from '@axe-core/playwright';
 
 const LANGS = ['fr', 'de', 'it', 'rm', 'en'];
 
-async function stubUpstreams(page) {
-  await page.route(/nominatim|photon|open-meteo|workers\.dev|stadiamaps|openfreemap/, route => route.abort());
-}
-
 const columnWidth = page => page.locator('.content-wrap').evaluate(el => el.getBoundingClientRect().width);
 
 test('the about page has the content pages\' nav, column and title', async ({ page }) => {
-  await stubUpstreams(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/comment-ca-marche/');
   const width = await columnWidth(page);
@@ -28,7 +23,6 @@ test('the about page has the content pages\' nav, column and title', async ({ pa
 });
 
 test('the language switcher lists every language and marks the one on screen', async ({ page }) => {
-  await stubUpstreams(page);
   await page.goto('/it/privacy/');
   const links = page.locator('.content-lang a');
   expect(await links.allTextContents()).toEqual(LANGS.map(l => l.toUpperCase()));
@@ -38,7 +32,6 @@ test('the language switcher lists every language and marks the one on screen', a
 });
 
 test('the about page points search engines at each language; privacy stays out of the index', async ({ page }) => {
-  await stubUpstreams(page);
   await page.goto('/about/');
   const hreflangs = await page.locator('head link[rel="alternate"][hreflang]').evaluateAll(
     els => els.map(el => el.getAttribute('hreflang')),
@@ -53,14 +46,12 @@ test('the about page points search engines at each language; privacy stays out o
 });
 
 test('the content pages, in French only, have no language switcher', async ({ page }) => {
-  await stubUpstreams(page);
   await page.goto('/lausanne/');
   await expect(page.locator('.content-lang')).toHaveCount(0);
 });
 
 for (const path of ['/about/', '/privacy/']) {
   test(`${path} passes the WCAG rules`, async ({ page }) => {
-    await stubUpstreams(page);
     await page.goto(path);
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -69,7 +60,6 @@ for (const path of ['/about/', '/privacy/']) {
 }
 
 test('the privacy table never hyphenates a service name, only the long text beside it', async ({ page }) => {
-  await stubUpstreams(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/de/privacy/');
   const hyphens = sel => page.locator(sel).first().evaluate(el => getComputedStyle(el).hyphens);

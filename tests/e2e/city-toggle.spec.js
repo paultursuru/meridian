@@ -1,11 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // The "Mettre en avant : l'ombre / le soleil" toggle, by mouse and by keyboard.
 // Each option is its own button, so its visible label is the name assistive
 // tech reads, and the group takes its name from the visible label before it.
 
 test.beforeEach(async ({ page }) => {
-  await page.route(/nominatim|photon|open-meteo|workers\.dev|stadiamaps|openfreemap/, route => route.abort());
   await page.goto('/lausanne/');
 });
 

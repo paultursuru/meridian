@@ -1,14 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // One footer for the app's about drawer, the about and privacy pages, and the
 // content pages: the same links in the same order, the page you're on named
 // rather than linked, and llms.txt kept apart from the human pages.
 
 const FR_LINKS = ['À propos', 'Confidentialité', 'Comment ça marche ?', 'Lausanne en hiver', 'Genève en hiver', 'Ski au soleil'];
-
-async function stubUpstreams(page) {
-  await page.route(/nominatim|photon|open-meteo|workers\.dev|stadiamaps|openfreemap/, route => route.abort());
-}
 
 const items = footer => footer.locator('ul > li').allTextContents();
 
@@ -21,7 +17,6 @@ for (const [path, current] of [
   ['/ski/', 'Ski au soleil'],
 ]) {
   test(`${path} shows the shared footer, naming itself instead of linking to itself`, async ({ page }) => {
-    await stubUpstreams(page);
     await page.goto(path);
     const footer = page.locator('.site-footer');
 
@@ -36,7 +31,6 @@ for (const [path, current] of [
 }
 
 test('the app drawer has the same footer, every item a link', async ({ page }) => {
-  await stubUpstreams(page);
   await page.goto('/');
   const footer = page.locator('#about-drawer .site-footer');
   expect(await items(footer)).toEqual(FR_LINKS);
@@ -44,7 +38,6 @@ test('the app drawer has the same footer, every item a link', async ({ page }) =
 });
 
 test('/en/ski/ names itself in the English footer', async ({ page }) => {
-  await stubUpstreams(page);
   await page.goto('/en/ski/');
   const footer = page.locator('.site-footer');
   await expect(footer.locator('[aria-current="page"]')).toHaveText('Skiing in the sun');
@@ -52,13 +45,11 @@ test('/en/ski/ names itself in the English footer', async ({ page }) => {
 });
 
 test('the other languages have no ski link', async ({ page }) => {
-  await stubUpstreams(page);
   await page.goto('/de/privacy/');
   await expect(page.locator('.site-footer a[href*="ski"]')).toHaveCount(0);
 });
 
 test('a translated page lists only its own pages, with no stray separators', async ({ page }) => {
-  await stubUpstreams(page);
   await page.goto('/en/privacy/');
   const footer = page.locator('.site-footer');
   expect(await items(footer)).toEqual(['About', 'Privacy', 'Skiing in the sun']);
