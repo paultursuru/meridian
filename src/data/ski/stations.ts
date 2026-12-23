@@ -28,10 +28,14 @@ export interface Station {
   paragraphs: Text[];
   // Left out of the page until checked against the timetable.
   train?: Text;
+  // Where to check today's snow: the page holds no snow data of its own.
+  snow: { text: Text; label: Text; url: Text };
   site: string;
 }
 
 export const computedOn = '2026-12-07';
+// Last change to the page's content, sun figures or not.
+export const updatedOn = '2026-12-23';
 
 export const stations: Station[] = [
   {
@@ -55,6 +59,14 @@ export const stations: Station[] = [
         en: 'Not every piste does as well: one piste point in ten gets about 3 h 50 of sun or less on 21 December.',
       },
     ],
+    snow: {
+      text: {
+        fr: 'Les points calculés ici vont de 1\'279 à 2\'329 m. Avant de choisir votre secteur, regardez ce qui est ouvert sur la page de Télé Leysin-Col des Mosses-La Lécherette.',
+        en: 'The places computed here range from 1,279 to 2,329 m. Before picking a sector, check what is open on the Télé Leysin-Col des Mosses-La Lécherette page.',
+      },
+      label: { fr: 'Leysin : remontées et pistes en direct', en: 'Leysin: live lifts and pistes (in French)' },
+      url: { fr: 'https://www.tlml.ch/live-info/', en: 'https://www.tlml.ch/live-info/' },
+    },
     site: 'https://www.leysin.ch/',
   },
   {
@@ -77,6 +89,14 @@ export const stations: Station[] = [
         en: 'By 15 February, the gap between the bottom and the top of the area is down to about an hour.',
       },
     ],
+    snow: {
+      text: {
+        fr: 'La société de remontées est la même qu\'à Leysin : sur sa page en direct, cherchez le secteur des Mosses. Les points calculés ici vont de 1\'443 à 1\'872 m.',
+        en: 'The lift company is the same as in Leysin: on its live page, look for the Les Mosses sector. The places computed here range from 1,443 to 1,872 m.',
+      },
+      label: { fr: 'Les Mosses : remontées et pistes en direct', en: 'Les Mosses: live lifts and pistes (in French)' },
+      url: { fr: 'https://www.tlml.ch/live-info/', en: 'https://www.tlml.ch/live-info/' },
+    },
     site: 'https://www.alpesvaudoises.ch/fr/Z83/col-des-mosses/destination-col-des-mosses',
   },
   {
@@ -99,6 +119,14 @@ export const stations: Station[] = [
         en: 'At the Villars gondola base, higher ground to the south-east holds the sun back until about 09:20. Gryon belongs to the same ski area; the sun in Gryon village itself has not been computed.',
       },
     ],
+    snow: {
+      text: {
+        fr: 'La société TVGD publie en direct l\'enneigement, les remontées et les pistes ouvertes. Les points calculés ici vont de 1\'207 à 2\'101 m.',
+        en: 'TVGD, the lift company, publishes snow depth, open lifts and open pistes live. The places computed here range from 1,207 to 2,101 m.',
+      },
+      label: { fr: 'Villars-Gryon : neige et pistes en direct', en: 'Villars-Gryon: live snow and pistes' },
+      url: { fr: 'https://www.tvgd.ch/live/', en: 'https://www.tvgd.ch/en-US/live/' },
+    },
     site: 'https://www.alpesvaudoises.ch/fr/Z12/villars/destination-villars',
   },
   {
@@ -121,6 +149,14 @@ export const stations: Station[] = [
         en: 'The village itself is in shade for much of the day. On 21 December, the terrain to the south rises to about 17° while the midday sun does not climb above 20°: light arrives around 11:05 and leaves around 14:30, for 3 h 20 of sun. By 15 February, the village already has nearly twice as much.',
       },
     ],
+    snow: {
+      text: {
+        fr: 'Entre le point le plus bas des pistes (1\'127 m) et le Meilleret (1\'947 m), les conditions peuvent différer. La page en direct de TVGD couvre Les Diablerets et Villars-Gryon.',
+        en: 'Conditions can differ between the lowest piste point (1,127 m) and Meilleret (1,947 m). The TVGD live page covers both Les Diablerets and Villars-Gryon.',
+      },
+      label: { fr: 'Les Diablerets : neige et pistes en direct', en: 'Les Diablerets: live snow and pistes' },
+      url: { fr: 'https://www.tvgd.ch/live/', en: 'https://www.tvgd.ch/en-US/live/' },
+    },
     site: 'https://www.alpesvaudoises.ch/fr/Z76/les-diablerets/destination-diablerets',
   },
   {
@@ -142,6 +178,14 @@ export const stations: Station[] = [
         en: 'Depending on the piste, expect anything from 0 to more than 8 hours of sun in December.',
       },
     ],
+    snow: {
+      text: {
+        fr: 'Les points calculés ici vont de 1\'545 à 2\'931 m. Glacier 3000 publie en direct les installations et les pistes ouvertes, secteur par secteur.',
+        en: 'The places computed here range from 1,545 to 2,931 m. Glacier 3000 publishes open lifts and pistes live, sector by sector.',
+      },
+      label: { fr: 'Glacier 3000 : ouvertures en direct', en: 'Glacier 3000: live openings' },
+      url: { fr: 'https://www.glacier3000.ch/fr/ouvertures/', en: 'https://www.glacier3000.ch/en/openings/' },
+    },
     site: 'https://www.glacier3000.ch/',
   },
 ];
