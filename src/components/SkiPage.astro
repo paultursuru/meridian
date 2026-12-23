@@ -5,7 +5,7 @@ import ContentLayout from '../layouts/ContentLayout.astro';
 import { langPath, langUrl, SITE_URL } from '../lib/i18n';
 import { frTypo } from '../lib/frTypo';
 import {
-  DAY_LENGTH, computedOn, faq, stations,
+  DAY_LENGTH, faq, stations, updatedOn,
   type SkiLang, type SunPoint,
 } from '../data/ski/stations';
 
@@ -23,12 +23,14 @@ const withArticle = (name: string, plain: string, contracted: string) =>
 
 const t = {
   fr: {
-    metaTitle: 'Où skier au soleil dans le canton de Vaud ? | MeridianWay',
-    description: 'Leysin, Les Mosses, Villars, Les Diablerets ou Glacier 3000 : combien de soleil chaque domaine peut-il recevoir en hiver ? Comparaison fondée sur le relief.',
+    metaTitle: 'Stations de ski vaudoises : soleil d\'hiver et neige',
+    description: 'Le soleil que le relief laisse passer en hiver à Leysin, Les Mosses, Villars, Les Diablerets et Glacier 3000, et où voir les pistes ouvertes aujourd\'hui.',
     crumb: 'Ski au soleil',
     h1: 'Où skier au soleil dans le canton de Vaud ?',
     opening: 'Les chiffres ci-dessous indiquent le soleil que le relief peut laisser passer, pas la météo du jour.',
     intro: 'Vous cherchez une station où profiter de la lumière en skiant ? Ces cinq domaines des Alpes vaudoises donnent un aperçu concret de la situation. En décembre, l\'endroit choisi change beaucoup la donne ; à la mi-février, l\'écart se resserre.',
+    snowNote: 'Les heures de soleil viennent du relief. Cette page ne mesure pas la neige : pour aujourd’hui, suivez le lien sous chaque station.',
+    snowHeading: 'Neige et pistes',
     place: 'Point observé',
     winterColumn: 'Soleil par jour, moyenne de décembre à février',
     lightColumn: 'Le 21 décembre : de la première à la dernière heure de soleil',
@@ -53,12 +55,14 @@ const t = {
     cityHeading: 'Et le soleil en ville ?',
   },
   en: {
-    metaTitle: 'Sunny ski resorts in Vaud, Switzerland: winter sun by resort',
-    description: 'How many hours of sun do Leysin, Les Mosses, Villars, Les Diablerets and Glacier 3000 get in winter? Computed resort by resort from the terrain.',
+    metaTitle: 'Vaud ski resorts: winter sun hours and live snow links',
+    description: 'Winter sun the terrain lets through at Leysin, Les Mosses, Villars, Les Diablerets and Glacier 3000, and where to check open pistes today.',
     crumb: 'Skiing in the sun',
     h1: 'Where to ski in the sun in the canton of Vaud?',
     opening: 'Possible sun: what the terrain lets through, not the weather.',
     intro: 'Wondering where to go for the best chance of skiing in the sun? Here are five examples in figures from the Vaud Alps. In December, where you ski matters a lot; by mid-February, much less.',
+    snowNote: 'Sun hours come from the terrain. This page does not measure snow: for today, follow the link under each resort.',
+    snowHeading: 'Snow and pistes',
     place: 'Place',
     winterColumn: 'Sun per day, December to February average',
     lightColumn: 'First and last sun on 21 December',
@@ -109,7 +113,7 @@ const structuredData = {
       name: t.h1,
       description: t.description,
       inLanguage: lang,
-      dateModified: computedOn,
+      dateModified: updatedOn,
       isPartOf: { '@type': 'WebSite', name: 'MeridianWay', url: `${SITE_URL}/` },
       breadcrumb: { '@id': `${url}#breadcrumb` },
       hasPart: { '@id': `${url}#faq` },
@@ -136,6 +140,7 @@ const structuredData = {
   <h1>{typo(t.h1)}</h1>
   <p>{typo(t.intro)}</p>
   <p class="opening"><strong>{typo(t.opening)}</strong></p>
+  <p>{typo(t.snowNote)}</p>
 
   {stations.map(s => (
     <section id={s.id}>
@@ -166,6 +171,9 @@ const structuredData = {
       </table>
       {s.paragraphs.map(p => <p>{typo(p[lang])}</p>)}
       {s.train && <p><strong>{typo(t.trainLabel)}</strong> {typo(s.train[lang])}</p>}
+      <h3>{t.snowHeading}</h3>
+      <p>{typo(s.snow.text[lang])}</p>
+      <p><a href={s.snow.url[lang]} hreflang={s.snow.url[lang] === s.snow.url.fr ? 'fr' : undefined} target="_blank" rel="noopener">{typo(s.snow.label[lang])}</a></p>
       <p class="muted"><a href={s.site} target="_blank" rel="noopener">{typo(t.siteLink(s.name))}</a></p>
     </section>
   ))}
