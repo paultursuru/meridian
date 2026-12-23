@@ -1,4 +1,4 @@
-# flyctl launch added from .gitignore
+# Copied from .gitignore
 # build output
 **/dist
 # generated types

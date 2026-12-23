@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { clientIp } from '../swissbuildings-lookup/src/clientIp.js';
 
 // The swissbuildings-lookup Worker rate-limits per IP. Behind the site's
-// nginx every request carries the Fly machine's IP, so the visitor's IP is
+// nginx every request carries the proxy's IP, so the visitor's IP is
 // relayed in a header that must only count with the shared secret.
 
 function req(headers) {

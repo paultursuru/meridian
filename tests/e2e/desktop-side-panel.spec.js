@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, transitionsDone } from './fixtures';
 
 // From 900px up the results dock as a side panel to the left of the map
 // instead of stretching the bottom sheet across the window. What these pin is
@@ -39,8 +39,7 @@ async function search(page, viewport) {
   await expect(page.locator('#time-scrubber')).toHaveClass(/on/);
   // The panel and the scrubber slide in over 0.32s. A fixed wait was not
   // enough on a loaded runner, where the page's frames lag the clock.
-  await page.waitForFunction(() => ['results', 'time-scrubber']
-    .every(id => document.getElementById(id).getAnimations().length === 0));
+  await transitionsDone(page);
 }
 
 test('both routes are on screen at once, with no tabs to alternate between', async ({ page }) => {
@@ -141,7 +140,7 @@ test('the overcast note heads the panel, every other note sits under the route c
   await page.goto(`/?from=${START}&to=${END}&dt=2026-08-13T20:30`);
   await expect(page.locator('#results')).toHaveClass(/on/, { timeout: 20_000 });
   await expect(page.locator('#grazing-sun-note')).toHaveClass(/on/);
-  await page.waitForTimeout(500);
+  await transitionsDone(page);
 
   const tops = await page.evaluate(() => {
     const top = (sel) => document.querySelector(sel).getBoundingClientRect().top;
@@ -167,7 +166,7 @@ test('the panel folds away and comes back', async ({ page }) => {
   await search(page, DESKTOP);
 
   await page.click('#panel-toggle');
-  await page.waitForTimeout(500); // 0.32s slide
+  await transitionsDone(page);
   let box = await page.evaluate(() => ({
     panel: document.getElementById('results').getBoundingClientRect().right,
     scrubber: document.getElementById('time-scrubber').getBoundingClientRect().right,
@@ -180,7 +179,7 @@ test('the panel folds away and comes back', async ({ page }) => {
   await expect(page.locator('#panel-toggle')).toHaveAttribute('aria-expanded', 'false');
 
   await page.click('#panel-toggle');
-  await page.waitForTimeout(500);
+  await transitionsDone(page);
   box = await page.evaluate(() => ({
     panel: document.getElementById('results').getBoundingClientRect().right,
   }));
