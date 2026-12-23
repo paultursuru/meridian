@@ -28,7 +28,7 @@ updates:
         update-types: [minor, patch]
 
   # No docker entry: node:22-alpine and nginx:alpine are floating tags that
-  # pick up patches on every Fly build, and a Node major is a decision of its own.
+  # pick up patches on every deploy build, and a Node major is a decision of its own.
   - package-ecosystem: github-actions
     directory: /
     schedule:

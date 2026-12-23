@@ -74,8 +74,11 @@ test('the empty app offers the demo, above the map attribution', async ({ page }
   await openApp(page);
   const btn = page.locator('#onboarding-btn');
   await expect(btn).toBeVisible();
-  const [b, a] = await Promise.all([btn.boundingBox(), page.locator('.leaflet-control-attribution').boundingBox()]);
-  expect(b.y + b.height).toBeLessThanOrEqual(a.y);
+  // Polled: the credits can still be moving into place.
+  await expect.poll(async () => {
+    const [b, a] = await Promise.all([btn.boundingBox(), page.locator('.leaflet-control-attribution').boundingBox()]);
+    return b.y + b.height - a.y;
+  }).toBeLessThanOrEqual(0);
 });
 
 test('the intro bubble links to the demo too, and says so in the event', async ({ page }) => {

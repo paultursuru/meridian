@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, transitionsDone } from './fixtures';
 import { AxeBuilder } from '@axe-core/playwright';
 
 // On mobile, the notes that change how to read an hour (overcast sky, very
@@ -44,7 +44,7 @@ async function searchAtDusk(page) {
   await expect(page.locator('#results')).toHaveClass(/on/, { timeout: 20_000 });
   await expect(page.locator('#weather-note')).toHaveClass(/on/);
   await expect(page.locator('#grazing-sun-note')).toHaveClass(/on/);
-  await page.waitForTimeout(500); // the drawer slides in over 0.32s
+  await transitionsDone(page);
 }
 
 test('the folded drawer keeps the shade/sun bar in view, the notes become badges', async ({ page }) => {
@@ -106,7 +106,7 @@ test('expanded, only the part under the tabs scrolls, and the badges step aside'
   await expect(page.locator('#grazing-sun-note')).toHaveClass(/on/, { timeout: 20_000 });
   await page.click('#drawer-handle');
   await expect(page.locator('#results')).toHaveClass(/expanded/);
-  await page.waitForTimeout(500);
+  await transitionsDone(page);
 
   await expect(page.locator('#hour-badges')).toBeHidden();
   const body = page.locator('#drawer-body');

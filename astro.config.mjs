@@ -71,7 +71,7 @@ export default defineConfig({
       },
     }),
     sentry({
-      project: "meridian-way",
+      project: "javascript-astro",
       org: "meridian-way",
       authToken: process.env.SENTRY_AUTH_TOKEN,
       // Sourcemaps are needed to upload to Sentry, but must never be
@@ -80,6 +80,10 @@ export default defineConfig({
       // runs with no auth token (see Dockerfile) and this hook wouldn't fire.
       sourcemaps: {
         filesToDeleteAfterUpload: ['**/*.map'],
+      },
+      // Injected as an inline script, which the CSP (script-src 'self') blocks.
+      release: {
+        inject: false,
       },
       // The SDK's own logging, which only ever prints with `debug: true`.
       bundleSizeOptimizations: {

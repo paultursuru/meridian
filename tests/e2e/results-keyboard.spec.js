@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, transitionsDone } from './fixtures';
 
 // What a keyboard reaches once a search is on screen: nothing hidden, and
 // nothing below the screen without the sheet opening to show it.
@@ -39,7 +39,7 @@ async function openResult(page) {
   await mockUpstreams(page);
   await page.goto(`/?from=${START}&to=${END}&dt=2026-08-13T14:00`);
   await expect(page.locator('#results')).toHaveClass(/on/, { timeout: 20_000 });
-  await page.waitForTimeout(500); // the drawer slides in over 0.32s
+  await transitionsDone(page);
 }
 
 test('the faded intro bubble takes no Tab stop', async ({ page }) => {

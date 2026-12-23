@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, transitionsDone } from './fixtures';
 
 // The "installed app" polish: the handful of declarations that decide whether
 // the PWA reads as an app or as a web page in a browser. None of them has any
@@ -163,7 +163,7 @@ test.describe('safe-area insets, simulated', () => {
     await mockUpstreams(page);
     await page.goto(SEARCH_URL);
     await expect(page.locator('#time-scrubber')).toHaveClass(/on/, { timeout: 20_000 });
-    await page.waitForTimeout(500);
+    await transitionsDone(page);
     const plain = await page.evaluate(() =>
       document.getElementById('results').getBoundingClientRect().top);
 
@@ -176,7 +176,7 @@ test.describe('safe-area insets, simulated', () => {
     await notched.setViewportSize(PHONE);
     await notched.goto(SEARCH_URL);
     await expect(notched.locator('#time-scrubber')).toHaveClass(/on/, { timeout: 20_000 });
-    await notched.waitForTimeout(500);
+    await transitionsDone(notched);
     const shifted = await notched.evaluate(() =>
       document.getElementById('results').getBoundingClientRect().top);
 
@@ -193,7 +193,7 @@ test.describe('safe-area insets, simulated', () => {
     await withNotch(page);
     await page.goto(SEARCH_URL);
     await expect(page.locator('#time-scrubber')).toHaveClass(/on/, { timeout: 20_000 });
-    await page.waitForTimeout(500);
+    await transitionsDone(page);
 
     // The peek sits on the map credits band, which clears the indicator itself.
     const { peek, band, credits } = await page.evaluate(() => ({
@@ -222,7 +222,7 @@ test.describe('safe-area insets, simulated', () => {
 
     await page.click('#drawer-handle');
     await expect(page.locator('#results')).toHaveClass(/expanded/);
-    await page.waitForTimeout(500);
+    await transitionsDone(page);
 
     // Expanded, the drawer sits flush on the bottom edge, so the indicator and
     // the map credits band over it are over its content rather than over the

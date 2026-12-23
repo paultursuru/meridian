@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, transitionsDone } from './fixtures';
 import { AxeBuilder } from '@axe-core/playwright';
 
 // A search is announced once, in one sentence, through #status. The results
@@ -66,7 +66,7 @@ for (const [layout, viewport] of [['mobile', { width: 390, height: 844 }], ['des
     await mockUpstreams(page);
     await page.goto(`/?from=${START}&to=${END}&dt=2026-08-13T14:00`);
     await expect(page.locator('#results')).toHaveClass(/on/, { timeout: 20_000 });
-    await page.waitForTimeout(500); // the drawer slides in over 0.32s
+    await transitionsDone(page);
 
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(results.incomplete.filter(r => r.error)).toEqual([]);

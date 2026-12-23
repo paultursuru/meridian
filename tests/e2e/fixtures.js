@@ -48,4 +48,9 @@ export const test = base.extend({
   },
 });
 
+// Resolves once every transition on the page has ended: the drawer's 0.32s slide,
+// the intro fading out, the map's zoom. Endless animations don't count.
+export const transitionsDone = page => page.waitForFunction(() => document.getAnimations()
+  .every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity));
+
 export { expect };
