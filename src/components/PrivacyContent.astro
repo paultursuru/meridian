@@ -12,10 +12,10 @@ const { lang } = Astro.props;
 {lang === 'fr' && (
   <div class="privacy-pane">
     <h1>Politique de confidentialité</h1>
-    <p class="privacy-date"><em>Dernière mise à jour : octobre 2026</em></p>
+    <p class="privacy-date"><em>Dernière mise à jour : décembre 2026</em></p>
 
     <h2>Ce que MeridianWay fait (et ne fait pas)</h2>
-    <p>MeridianWay ne crée pas de compte utilisateur, ne vous demande aucune information personnelle et ne tient aucun fichier de ses utilisateurs. Tout le calcul (position du soleil, score d'ombre) s'effectue directement dans votre navigateur. Le site est hébergé par Infomaniak, et trois relais (Cloudflare Workers) opérés par MeridianWay transmettent une partie des requêtes et en gardent les réponses en cache.</p>
+    <p>MeridianWay ne crée pas de compte utilisateur, ne vous demande aucune information personnelle et, en dehors des journaux de son serveur décrits plus bas, ne tient aucun fichier de ses utilisateurs. Tout le calcul (position du soleil, score d'ombre) s'effectue directement dans votre navigateur. Le site est hébergé par Infomaniak, et trois relais (Cloudflare Workers) opérés par MeridianWay transmettent une partie des requêtes et en gardent les réponses en cache.</p>
 
     <h2>Données transmises à des services tiers</h2>
     <p>Pour fonctionner, l'application envoie certaines données à des services externes. Chaque service que votre navigateur contacte directement reçoit aussi votre adresse IP. OpenRouteService et Overpass sont interrogés par un relais MeridianWay et ne la reçoivent pas.</p>
@@ -25,7 +25,8 @@ const { lang } = Astro.props;
         <tr><th>Service</th><th>Données transmises</th><th>Finalité</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Infomaniak</strong><br /><span class="svc">hébergement</span></td><td>Pages demandées</td><td>Mise à disposition du site</td></tr>
+        <tr><td><strong>Infomaniak</strong><br /><span class="svc">hébergement</span></td><td>Requêtes reçues, avec votre adresse IP</td><td>Mise à disposition du site</td></tr>
+        <tr><td><strong>Infomaniak</strong><br /><span class="svc">stockage, Genève</span></td><td>Copie des journaux du serveur : date, page, site de provenance, navigateur, identifiant de visiteur qui change chaque jour, points du trajet arrondis à environ 100 m ; ni adresse IP ni adresses saisies</td><td>Mesure de la fréquentation</td></tr>
         <tr><td><strong>Stadia Maps</strong></td><td>Zone de la carte affichée</td><td>Fond de carte</td></tr>
         <tr><td><strong>OpenFreeMap</strong><br /><span class="svc">seulement si Stadia Maps est indisponible</span></td><td>Zone de la carte affichée</td><td>Fond de carte de secours</td></tr>
         <tr><td><strong>Photon</strong><br /><span class="svc">komoot GmbH, DE</span></td><td>Texte saisi dans les champs adresse ; lieu déjà choisi dans l'autre champ</td><td>Suggestions d'autocomplétion</td></tr>
@@ -40,6 +41,8 @@ const { lang } = Astro.props;
     </table>
 
     <p>Après une recherche, l'adresse de la page contient les points de départ et d'arrivée, ainsi que le texte saisi pour les désigner : c'est ce qui rend un itinéraire partageable. Umami la reçoit avec des points arrondis à 100 m environ et sans le texte saisi : de quoi voir dans quelles zones des itinéraires sont recherchés, pas de retrouver une adresse précise. Sentry la reçoit sans aucune de ces informations.</p>
+
+    <p>Comme tout serveur web, le nôtre note les requêtes reçues, avec votre adresse IP, ce qui peut inclure votre trajet. Ces données s'effacent d'elles-mêmes, aujourd'hui au bout d'environ un à deux mois selon le nombre de visites. Pour mesurer la fréquentation, nous en gardons une copie sans adresse IP ni adresses saisies pendant 90 jours au maximum.</p>
 
     <p>La géolocalisation est <strong>optionnelle</strong> : l'app n'y a accès qu'avec votre autorisation, demandée par le navigateur. Elle sert quand vous appuyez sur un bouton de localisation et, dans l'app installée sur l'écran d'accueil, à proposer votre position comme départ à l'ouverture. Si vous avez déjà donné l'autorisation, l'app s'en sert aussi pour centrer la carte au démarrage.</p>
 
@@ -67,10 +70,10 @@ const { lang } = Astro.props;
 {lang === 'de' && (
   <div class="privacy-pane">
     <h1>Datenschutzerklärung</h1>
-    <p class="privacy-date"><em>Zuletzt aktualisiert: Oktober 2026</em></p>
+    <p class="privacy-date"><em>Zuletzt aktualisiert: Dezember 2026</em></p>
 
     <h2>Was MeridianWay tut (und nicht tut)</h2>
-    <p>MeridianWay erstellt keine Benutzerkonten, fragt keine persönlichen Angaben ab und führt keine Kartei über seine Nutzerinnen und Nutzer. Alle Berechnungen (Sonnenposition, Schattenbewertung) erfolgen direkt in Ihrem Browser. Die Website wird bei Infomaniak gehostet; drei von MeridianWay betriebene Relais (Cloudflare Workers) leiten einen Teil der Anfragen weiter und speichern die Antworten zwischen.</p>
+    <p>MeridianWay erstellt keine Benutzerkonten, fragt keine persönlichen Angaben ab und führt, abgesehen von den unten beschriebenen Serverprotokollen, keine Kartei über seine Nutzerinnen und Nutzer. Alle Berechnungen (Sonnenposition, Schattenbewertung) erfolgen direkt in Ihrem Browser. Die Website wird bei Infomaniak gehostet; drei von MeridianWay betriebene Relais (Cloudflare Workers) leiten einen Teil der Anfragen weiter und speichern die Antworten zwischen.</p>
 
     <h2>An Drittanbieter übermittelte Daten</h2>
     <p>Für den Betrieb sendet die Anwendung bestimmte Daten an externe Dienste. Jeder Dienst, den Ihr Browser direkt kontaktiert, erhält auch Ihre IP-Adresse. OpenRouteService und Overpass werden über ein MeridianWay-Relais abgefragt und erhalten sie nicht.</p>
@@ -80,7 +83,8 @@ const { lang } = Astro.props;
         <tr><th>Dienst</th><th>Übermittelte Daten</th><th>Zweck</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Infomaniak</strong><br /><span class="svc">Hosting</span></td><td>Aufgerufene Seiten</td><td>Bereitstellung der Website</td></tr>
+        <tr><td><strong>Infomaniak</strong><br /><span class="svc">Hosting</span></td><td>Eingehende Anfragen, mit Ihrer IP-Adresse</td><td>Bereitstellung der Website</td></tr>
+        <tr><td><strong>Infomaniak</strong><br /><span class="svc">Speicher, Genf</span></td><td>Kopie der Serverprotokolle: Datum, Seite, verweisende Website, Browser, täglich wechselnde Besucherkennung, auf rund 100 m gerundete Routenpunkte; weder IP-Adresse noch eingegebene Adressen</td><td>Messung der Besucherzahlen</td></tr>
         <tr><td><strong>Stadia Maps</strong></td><td>Angezeigter Kartenausschnitt</td><td>Hintergrundkarte</td></tr>
         <tr><td><strong>OpenFreeMap</strong><br /><span class="svc">nur wenn Stadia Maps nicht verfügbar ist</span></td><td>Angezeigter Kartenausschnitt</td><td>Ersatz-Hintergrundkarte</td></tr>
         <tr><td><strong>Photon</strong><br /><span class="svc">komoot GmbH, DE</span></td><td>In den Adressfeldern eingegebener Text; im anderen Feld bereits gewählter Ort</td><td>Autocomplete-Vorschläge</td></tr>
@@ -95,6 +99,8 @@ const { lang } = Astro.props;
     </table>
 
     <p>Nach einer Suche enthält die Seitenadresse Start- und Zielpunkt sowie den dafür eingegebenen Text: So lässt sich eine Route teilen. Umami erhält sie mit auf rund 100 m gerundeten Punkten und ohne den eingegebenen Text: genug, um zu sehen, in welchen Gebieten Routen gesucht werden, aber nicht, um eine genaue Adresse zu finden. Sentry erhält sie ohne jede dieser Angaben.</p>
+
+    <p>Wie jeder Webserver protokolliert auch unserer die eingehenden Anfragen, mit Ihrer IP-Adresse, was Ihre Route einschliessen kann. Diese Daten verschwinden von selbst, derzeit nach etwa ein bis zwei Monaten, je nach Anzahl der Besuche. Um die Besucherzahlen zu messen, behalten wir davon höchstens 90 Tage lang eine Kopie ohne IP-Adresse und ohne eingegebene Adressen.</p>
 
     <p>Die Standortbestimmung ist <strong>optional</strong>: Die App erhält nur mit Ihrer Erlaubnis Zugriff darauf, die Ihr Browser abfragt. Sie wird genutzt, wenn Sie auf eine Standortschaltfläche tippen, und in der auf dem Startbildschirm installierten App, um beim Öffnen Ihren Standort als Start vorzuschlagen. Haben Sie die Erlaubnis bereits erteilt, zentriert die App damit auch die Karte beim Start.</p>
 
@@ -122,10 +128,10 @@ const { lang } = Astro.props;
 {lang === 'it' && (
   <div class="privacy-pane">
     <h1>Informativa sulla privacy</h1>
-    <p class="privacy-date"><em>Ultimo aggiornamento: ottobre 2026</em></p>
+    <p class="privacy-date"><em>Ultimo aggiornamento: dicembre 2026</em></p>
 
     <h2>Cosa fa (e non fa) MeridianWay</h2>
-    <p>MeridianWay non crea account utente, non chiede informazioni personali e non tiene alcun archivio dei suoi utenti. Tutti i calcoli (posizione del sole, punteggio ombra) vengono eseguiti direttamente nel tuo browser. Il sito è ospitato da Infomaniak, e tre relay (Cloudflare Workers) gestiti da MeridianWay inoltrano parte delle richieste e ne conservano le risposte in cache.</p>
+    <p>MeridianWay non crea account utente, non chiede informazioni personali e, a parte i registri del suo server descritti più sotto, non tiene alcun archivio dei suoi utenti. Tutti i calcoli (posizione del sole, punteggio ombra) vengono eseguiti direttamente nel tuo browser. Il sito è ospitato da Infomaniak, e tre relay (Cloudflare Workers) gestiti da MeridianWay inoltrano parte delle richieste e ne conservano le risposte in cache.</p>
 
     <h2>Dati trasmessi a servizi di terze parti</h2>
     <p>Per funzionare, l'applicazione invia alcuni dati a servizi esterni. Ogni servizio che il tuo browser contatta direttamente riceve anche il tuo indirizzo IP. OpenRouteService e Overpass vengono interrogati da un relay di MeridianWay e non lo ricevono.</p>
@@ -135,7 +141,8 @@ const { lang } = Astro.props;
         <tr><th>Servizio</th><th>Dati trasmessi</th><th>Finalità</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Infomaniak</strong><br /><span class="svc">hosting</span></td><td>Pagine richieste</td><td>Messa a disposizione del sito</td></tr>
+        <tr><td><strong>Infomaniak</strong><br /><span class="svc">hosting</span></td><td>Richieste ricevute, con il tuo indirizzo IP</td><td>Messa a disposizione del sito</td></tr>
+        <tr><td><strong>Infomaniak</strong><br /><span class="svc">archiviazione, Ginevra</span></td><td>Copia dei registri del server: data, pagina, sito di provenienza, browser, identificativo del visitatore che cambia ogni giorno, punti dell'itinerario arrotondati a circa 100 m; né indirizzo IP né indirizzi inseriti</td><td>Misurazione delle visite</td></tr>
         <tr><td><strong>Stadia Maps</strong></td><td>Area della mappa visualizzata</td><td>Mappa di base</td></tr>
         <tr><td><strong>OpenFreeMap</strong><br /><span class="svc">solo se Stadia Maps non è disponibile</span></td><td>Area della mappa visualizzata</td><td>Mappa di base di riserva</td></tr>
         <tr><td><strong>Photon</strong><br /><span class="svc">komoot GmbH, DE</span></td><td>Testo inserito nei campi indirizzo; luogo già scelto nell'altro campo</td><td>Suggerimenti di completamento automatico</td></tr>
@@ -150,6 +157,8 @@ const { lang } = Astro.props;
     </table>
 
     <p>Dopo una ricerca, l'indirizzo della pagina contiene i punti di partenza e di arrivo e il testo inserito per indicarli: è ciò che rende condivisibile un itinerario. Umami lo riceve con i punti arrotondati a circa 100 m e senza il testo inserito: abbastanza per vedere in quali zone si cercano itinerari, non per risalire a un indirizzo preciso. Sentry lo riceve senza nessuna di queste informazioni.</p>
+
+    <p>Come ogni server web, il nostro registra le richieste ricevute, con il tuo indirizzo IP, il che può includere il tuo itinerario. Questi dati si cancellano da soli, attualmente dopo circa uno o due mesi, a seconda del numero di visite. Per misurare le visite, ne conserviamo una copia senza indirizzo IP né indirizzi inseriti per un massimo di 90 giorni.</p>
 
     <p>La geolocalizzazione è <strong>opzionale</strong>: l'app vi accede solo con il tuo permesso, richiesto dal browser. Viene usata quando tocchi un pulsante di localizzazione e, nell'app installata sulla schermata Home, per proporre la tua posizione come partenza all'apertura. Se hai già dato il permesso, l'app la usa anche per centrare la mappa all'avvio.</p>
 
@@ -177,10 +186,10 @@ const { lang } = Astro.props;
 {lang === 'en' && (
   <div class="privacy-pane">
     <h1>Privacy Policy</h1>
-    <p class="privacy-date"><em>Last updated: October 2026</em></p>
+    <p class="privacy-date"><em>Last updated: December 2026</em></p>
 
     <h2>What MeridianWay does (and doesn't do)</h2>
-    <p>MeridianWay creates no user accounts, asks for no personal information and keeps no records of its users. All calculations (sun position, shadow scoring) run directly in your browser. The site is hosted by Infomaniak, and three relays (Cloudflare Workers) run by MeridianWay forward some of the requests and cache the responses.</p>
+    <p>MeridianWay creates no user accounts, asks for no personal information and, apart from the server logs described below, keeps no records of its users. All calculations (sun position, shadow scoring) run directly in your browser. The site is hosted by Infomaniak, and three relays (Cloudflare Workers) run by MeridianWay forward some of the requests and cache the responses.</p>
 
     <h2>Data sent to third-party services</h2>
     <p>To function, the application sends certain data to external services. Every service your browser contacts directly also receives your IP address. OpenRouteService and Overpass are queried by a MeridianWay relay and do not receive it.</p>
@@ -190,7 +199,8 @@ const { lang } = Astro.props;
         <tr><th>Service</th><th>Data sent</th><th>Purpose</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Infomaniak</strong><br /><span class="svc">hosting</span></td><td>Pages requested</td><td>Serving the site</td></tr>
+        <tr><td><strong>Infomaniak</strong><br /><span class="svc">hosting</span></td><td>Requests received, with your IP address</td><td>Serving the site</td></tr>
+        <tr><td><strong>Infomaniak</strong><br /><span class="svc">storage, Geneva</span></td><td>Copy of the server logs: date, page, referring site, browser, visitor identifier that changes every day, route points rounded to about 100 m; no IP address and no typed addresses</td><td>Measuring traffic</td></tr>
         <tr><td><strong>Stadia Maps</strong></td><td>Displayed map area</td><td>Base map</td></tr>
         <tr><td><strong>OpenFreeMap</strong><br /><span class="svc">only when Stadia Maps is unavailable</span></td><td>Displayed map area</td><td>Backup base map</td></tr>
         <tr><td><strong>Photon</strong><br /><span class="svc">komoot GmbH, DE</span></td><td>Text typed in address fields; place already chosen in the other field</td><td>Autocomplete suggestions</td></tr>
@@ -205,6 +215,8 @@ const { lang } = Astro.props;
     </table>
 
     <p>After a search, the page address contains the start and end points and the text typed to name them: that is what makes a route shareable. Umami receives it with the points rounded to about 100 m and without the typed text: enough to see the areas where routes are searched, not to find a precise address. Sentry receives it without any of this information.</p>
+
+    <p>Like any web server, ours records the requests it receives, with your IP address; this may include your route. This data disappears on its own, currently after about one to two months depending on the number of visits. To measure traffic, we keep a copy of it without IP addresses or typed addresses for 90 days at most.</p>
 
     <p>Geolocation is <strong>optional</strong>: the app only gets access with your permission, which your browser asks for. It is used when you tap a location button and, in the app installed on your home screen, to suggest your position as the start when it opens. If you have already granted permission, the app also uses it to centre the map at start-up.</p>
 
@@ -232,10 +244,10 @@ const { lang } = Astro.props;
 {lang === 'rm' && (
   <div class="privacy-pane">
     <h1>Disposiziuns davart la protecziun da datas</h1>
-    <p class="privacy-date"><em>Ultima actualisaziun: october 2026</em></p>
+    <p class="privacy-date"><em>Ultima actualisaziun: december 2026</em></p>
 
     <h2>Tge che MeridianWay fa (e na fa)</h2>
-    <p>MeridianWay na fa nagins contos d’utilisader, na dumonda naginas indicaziuns persunalas e na maina nagina cartoteca da ses utilisaders. Tut las calculaziuns (posiziun dal sulegl, evaluaziun da la sumbriva) vegnan fatgas directamain en Voss navigatur. La website vegn ospitada da Infomaniak, e trais relais (Cloudflare Workers) manads da MeridianWay transmettan ina part da las dumondas ed arcuneschan las respostas en il cache.</p>
+    <p>MeridianWay na fa nagins contos d’utilisader, na dumonda naginas indicaziuns persunalas e, cun excepziun dals protocols da ses server descrits sutvart, na maina nagina cartoteca da ses utilisaders. Tut las calculaziuns (posiziun dal sulegl, evaluaziun da la sumbriva) vegnan fatgas directamain en Voss navigatur. La website vegn ospitada da Infomaniak, e trais relais (Cloudflare Workers) manads da MeridianWay transmettan ina part da las dumondas ed arcuneschan las respostas en il cache.</p>
 
     <h2>Datas surdadas a servetschs da terzas persunas</h2>
     <p>Per funcziunar tramet l’app tschertas datas a servetschs externs. Mintga servetsch che Voss navigatur contactescha directamain survegn er Vossa adressa IP. OpenRouteService ed Overpass vegnan dumandads tras in relais da MeridianWay e na la survegnan betg.</p>
@@ -245,7 +257,8 @@ const { lang } = Astro.props;
         <tr><th>Servetsch</th><th>Datas transmessas</th><th>Finamira</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Infomaniak</strong><br /><span class="svc">hosting</span></td><td>Paginas dumandadas</td><td>Metter a disposiziun la website</td></tr>
+        <tr><td><strong>Infomaniak</strong><br /><span class="svc">hosting</span></td><td>Dumondas retschavidas, cun Vossa adressa IP</td><td>Metter a disposiziun la website</td></tr>
+        <tr><td><strong>Infomaniak</strong><br /><span class="svc">memorisaziun, Genevra</span></td><td>Copia dals protocols dal server: data, pagina, website da derivanza, navigatur, identificatur dal visitader che mida mintga di, puncts da la ruta arrundads a var 100 m; nagina adressa IP e naginas adressas endatadas</td><td>Mesirar la frequenza da visitas</td></tr>
         <tr><td><strong>Stadia Maps</strong></td><td>Zona da la charta mussada</td><td>Charta da basa</td></tr>
         <tr><td><strong>OpenFreeMap</strong><br /><span class="svc">mo sche Stadia Maps n’è betg disponibel</span></td><td>Zona da la charta mussada</td><td>Charta da basa da reserva</td></tr>
         <tr><td><strong>Photon</strong><br /><span class="svc">komoot GmbH, DE</span></td><td>Text endatà en ils champs d’adressas; lieu gia tschernì en l’auter champ</td><td>Propostas da cumplettaziun automatica</td></tr>
@@ -260,6 +273,8 @@ const { lang } = Astro.props;
     </table>
 
     <p>Suenter ina tschertga cuntegna l’adressa da la pagina il punct da partenza e quel d’arriv sco er il text endatà per als numnar: uschia sa lascha ina ruta parter. Umami la survegn cun ils puncts arrundads a var 100 m e senza il text endatà: avunda per vesair en tge zonas che rutas vegnan tschertgadas, ma betg per chattar ina adressa precisa. Sentry la survegn senza naginas da questas indicaziuns.</p>
+
+    <p>Sco mintga server web notescha er il noss las dumondas ch’el retschaiva, cun Vossa adressa IP, quai che po includer Vossa ruta. Questas datas svaneschan da sasezzas, actualmain suenter var in fin dus mais, tut tenor il dumber da visitas. Per mesirar la frequenza da visitas, arcunain nus ina copia da quellas senza adressa IP e senza adressas endatadas durant maximalmain 90 dis.</p>
 
     <p>La geolocaziun è <strong>opziunala</strong>: l’app ha mo access cun Voss permiss, che Voss navigatur dumonda. Ella vegn utilisada cura che Vus tutgais in buttun da localisaziun e, en l’app installada sin il visur da partenza, per proponer Vossa posiziun sco partenza cura che l’app vegn averta. Sche Vus avais gia dà il permiss, centrescha l’app cun quai er la charta tar la partenza.</p>
 
