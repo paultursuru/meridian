@@ -260,7 +260,7 @@ describe('routeScorer', () => {
   });
 
   it('meets the later sun on the second leg, and scores a shared leg once', () => {
-    const slow = leg([CLNG - 0.004, CLAT], [CLNG - 0.002, CLAT], 200, 1000);
+    const slow = leg([CLNG - 0.004, CLAT], [CLNG - 0.002, CLAT], 150, 1000);
     const routes = [pair(west, east), pair(slow, east)];
     const asked = [];
     const score = routeScorer(routes, [], [], (s) => { asked.push(s); return SUN; });
