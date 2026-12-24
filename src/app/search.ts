@@ -3,6 +3,7 @@ import { getSun, isNight, nextSunriseAfter } from '../lib/sun.js';
 import { geocode } from '../lib/geocode.js';
 import { buildRoutes } from '../lib/routing.js';
 import { buildLoops } from '../lib/loops.js';
+import { buildRoutesVia } from '../lib/via.js';
 import { routesBbox, fetchBuildings } from '../lib/buildings.js';
 import { fetchTileBuildings } from '../lib/tileBuildings.js';
 import { fetchVegetation } from '../lib/trees.js';
@@ -94,6 +95,8 @@ export async function handleSearch(
   const searchStart = performance.now();
   const startQ = input('inp-start').value.trim();
   const endQ   = input('inp-end').value.trim();
+  // Empty without a stop: closing its field empties it.
+  const viaQ   = input('inp-via').value.trim();
   const dateV  = input('inp-date').value;
   const timeV  = input('inp-time').value;
 
@@ -111,8 +114,10 @@ export async function handleSearch(
   const mySearchGen = ++state.searchGeneration;
   state.onboarding = demo;
   // The same loop at another time, as long as both ends still match.
-  const loop = askedLoop ?? (startQ === endQ ? state.loop : null);
-  state.loop = loop;
+  const sameLoop = askedLoop ?? (startQ === endQ ? state.loop : null);
+  state.loop = sameLoop;
+  // Through a stop, the walk is as long as the stop makes it.
+  const loop = viaQ ? null : sameLoop;
   // From the empty app, showFirst pushes an entry and sets this. Over a
   // search, the entry stays that search's: pushed by us, or the link's.
   if (!urlHasSearch()) state.searchEntryPushed = false;
@@ -138,18 +143,20 @@ export async function handleSearch(
     // Same anchor as the autocomplete: typed + Enter resolves where the
     // suggestions would.
     const startP = field('start').getPlace() ?? geocode(startQ, { role: 'start', near: searchAnchor('end') });
-    const [startC, endC] = await Promise.all([
+    const [startC, endC, viaC] = await Promise.all([
       startP,
-      loop ? startP : field('end').getPlace() ?? geocode(endQ, { role: 'end', near: searchAnchor('start') }),
+      loop || (viaQ && startQ === endQ) ? startP : field('end').getPlace() ?? geocode(endQ, { role: 'end', near: searchAnchor('start') }),
+      viaQ ? field('via').getPlace() ?? geocode(viaQ, { role: 'via', near: searchAnchor('start') }) : null,
     ]);
     // Each call from here on is one a stale search must not make, the
     // router's above all: its quota is counted.
     if (stale()) return;
     const midLat = (startC.lat + endC.lat) / 2;
     const midLng = (startC.lng + endC.lng) / 2;
-    // Both ends Swiss, since a route could cross the border. A missing
+    // Every point Swiss, since a route could cross the border. A missing
     // countryCode counts as not Swiss.
-    const switzerland = startC.countryCode === 'ch' && endC.countryCode === 'ch';
+    const switzerland = startC.countryCode === 'ch' && endC.countryCode === 'ch'
+      && (!viaC || viaC.countryCode === 'ch');
 
     // The date/time fields are wall-clock time at the route, not the browser.
     step = 'time';
@@ -165,7 +172,9 @@ export async function handleSearch(
     const weatherP = night ? Promise.resolve(null) : fetchWeather(midLat, midLng, tDate);
 
     step = 'route';
-    const found = loop ? await buildLoops(startC, loop, searchStatus) : await buildRoutes(startC, endC, searchStatus);
+    const found = loop ? await buildLoops(startC, loop, searchStatus)
+      : viaC ? await buildRoutesVia(startC, viaC, endC, searchStatus)
+      : await buildRoutes(startC, endC, searchStatus);
     // At night only one is shown: for a loop, the closest to the duration
     // asked for, which comes first, and not the shortest.
     const routes = loop && night ? found.slice(0, 1) : found;
@@ -199,7 +208,7 @@ export async function handleSearch(
     // on screen with its sunrise.
     if (night) prepareSunriseJump(tDate, midLat, midLng, destTz);
     const session = createSearchSession({
-      startC, endC, startQ, endQ, demo, searchStart,
+      startC, endC, viaC, startQ, endQ, viaQ, demo, searchStart,
       midLat, midLng, destTz, tDate, sun, night, switzerland,
       routes, shade, route, loop, stale,
     });
@@ -237,6 +246,7 @@ export async function handleSearch(
       step,
       ...(role ? { field: role } : {}),
       ...(loop ? { loop } : {}),
+      ...(viaQ ? { via: true } : {}),
       // The upstream's HTTP status (ORS 400 vs 404 vs 502), which `code`
       // folds together: seven ROUTE_FAILED in one session on 2026-12-19
       // could not be told apart from the logs, which drop /api/ queries.

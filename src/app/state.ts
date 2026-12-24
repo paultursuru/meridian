@@ -15,7 +15,8 @@ export const state = {
   // The search on screen, or loading, is the demo.
   onboarding: false,
   // Minutes of the last loop searched, null after a trip from A to B. Lets
-  // another departure time search the loop again.
+  // another departure time search the loop again. Kept while a stop stands in
+  // for the loop, which comes back when the stop goes.
   loop: null as number | null,
   // The search entry under the app is ours, not a landed-on link: Back from
   // it stays in the app. Later searches replace it, so it holds until the URL
@@ -25,9 +26,9 @@ export const state = {
   skipNextPop: false,
   // A link is being restored: a popstate meanwhile must not start another.
   restoring: false,
-  // The two ends of the search on screen, as the search resolved them: a
+  // The places of the search on screen, as the search resolved them: a
   // typed address was geocoded, and its field holds only the text.
-  searchEnds: null as { start: Place; end: Place } | null,
+  searchEnds: null as { start: Place; end: Place; via: Place | null } | null,
 };
 
 // A complete search in the URL marks a search's history entry.

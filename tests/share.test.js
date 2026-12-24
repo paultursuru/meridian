@@ -46,6 +46,13 @@ describe('parseShareQuery', () => {
     expect(r.time).toBe('14:30');
   });
 
+  it('round-trips a stop, and leaves it out without one', () => {
+    const trip = { start: { lat: 46.5, lng: 6.6 }, end: { lat: 46.6, lng: 6.7 }, date: '2026-07-05', time: '14:30' };
+    const q = buildShareQuery({ ...trip, via: { lat: 46.55, lng: 6.65, label: 'Riponne' } });
+    expect(parseShareQuery(q).via).toEqual({ lat: 46.55, lng: 6.65, label: 'Riponne' });
+    expect(buildShareQuery(trip)).not.toContain('via');
+  });
+
   it('falls back to "lat, lng" when a label is missing', () => {
     const r = parseShareQuery('?from=46.5,6.6&to=47.0,7.0');
     expect(r.start.label).toBe('46.50000, 6.60000');
@@ -53,7 +60,7 @@ describe('parseShareQuery', () => {
   });
 
   it('returns nulls for missing or malformed params', () => {
-    expect(parseShareQuery('')).toEqual({ start: null, end: null, date: null, time: null, route: null, loop: null, onboarding: false });
+    expect(parseShareQuery('')).toEqual({ start: null, end: null, via: null, date: null, time: null, route: null, loop: null, onboarding: false });
     expect(parseShareQuery('?from=abc,def&to=1,2,3').start).toBeNull();
     expect(parseShareQuery('?from=46.5&to=47,7').start).toBeNull();
     expect(parseShareQuery('?from=46.5,6.6&dt=oops').date).toBeNull();

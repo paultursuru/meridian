@@ -17,6 +17,7 @@ import { track } from '../lib/analytics.js';
 import { map, selectRoute, reselectActiveRoute, activeRoute } from './mapApi';
 import { el, input } from './dom';
 import { state, urlHasSearch } from './state';
+import { restoreStop } from './fields';
 import { updateSunInfo, updateMapWeather } from './sunInfo';
 import { syncHourBadges } from './hourBadges';
 import { setDepartAdvice, clearDepartAdvice } from './departAdvice';
@@ -41,8 +42,11 @@ export type ShadeData = Pick<BuildingsResult, 'buildings' | 'status' | 'source'>
 export type SearchContext = {
   startC: { lat: number; lng: number; countryCode?: string };
   endC: { lat: number; lng: number; countryCode?: string };
+  // The stop on the way, null without one.
+  viaC: { lat: number; lng: number; countryCode?: string } | null;
   startQ: string;
   endQ: string;
+  viaQ: string;
   demo: boolean;
   searchStart: number;
   midLat: number;
@@ -67,7 +71,7 @@ export type SearchContext = {
 // Buildings are fixed for the search; weather and vegetation land later, and
 // the scrubber moves the instant.
 export function createSearchSession(ctx: SearchContext) {
-  const { startC, endC, startQ, endQ, demo, searchStart, midLat, midLng, destTz, tDate, sun, night, switzerland, routes, shade, route, loop, stale } = ctx;
+  const { startC, endC, viaC, startQ, endQ, viaQ, demo, searchStart, midLat, midLng, destTz, tDate, sun, night, switzerland, routes, shade, route, loop, stale } = ctx;
 
   const sunTimes = getSunTimes(tDate, midLat, midLng);
   // Fixed per search (the scrubber stays in the day). Gates the marker.
@@ -118,9 +122,11 @@ export function createSearchSession(ctx: SearchContext) {
     syncHourBadges(w?.cloudCover ?? null);
   }
 
+  const via = viaC && { ...viaC, label: viaQ };
   const shareUrl = (atDate: Date) => location.pathname + '?' + buildShareQuery({
     start: { ...startC, label: startQ },
     end:   { ...endC,   label: endQ },
+    via,
     date: dateValueInZone(atDate, destTz),
     time: formatTimeInZone(atDate, destTz),
     route: activeRoute(),
@@ -131,6 +137,7 @@ export function createSearchSession(ctx: SearchContext) {
 
   const summarize = (atDate: Date) => updateFormSummary({
     start: startQ,
+    via: viaQ,
     end: loop ? tr('loop_summary', { min: String(loop) }) : endQ,
     date: dateValueInZone(atDate, destTz),
     time: formatTimeInZone(atDate, destTz),
@@ -166,7 +173,7 @@ export function createSearchSession(ctx: SearchContext) {
     ranked = rankRoutes(routes, night);
     delta = ranked.delta;
 
-    map.displayRoutes(startC, endC, ranked.sunny, single ? null : ranked.shady, { fit });
+    map.displayRoutes(startC, endC, ranked.sunny, single ? null : ranked.shady, { fit, via: viaC });
     showResults(ranked.sunny, ranked.shady, single, night, heightState === 'failed');
 
     // The URL always holds the instant on screen, scrubbed or not.
@@ -186,7 +193,7 @@ export function createSearchSession(ctx: SearchContext) {
       state.searchEntryPushed = true;
     }
     state.shown = { restore };
-    state.searchEnds = { start: { ...startC, label: startQ }, end: { ...endC, label: endQ } };
+    state.searchEnds = { start: { ...startC, label: startQ }, end: { ...endC, label: endQ }, via };
     // The demo button is for the empty app only.
     hideOnboardingButton(true);
     // Whatever moves the map's top edge goes before the fit, which frames
@@ -286,6 +293,7 @@ export function createSearchSession(ctx: SearchContext) {
     showOnboardingNote(demo);
     el('results').classList.add('on');
     if (scrubberShown) reshowScrubber();
+    restoreStop(via);
     input('inp-date').value = dateValueInZone(currentInstant, destTz);
     input('inp-time').value = formatTimeInZone(currentInstant, destTz);
   }
@@ -355,6 +363,7 @@ export function createSearchSession(ctx: SearchContext) {
       night, single,
       delta,
       ...(loop ? { loop } : {}),
+      ...(viaC ? { via: true } : {}),
       ...(vegUpstream ? { upstream: vegUpstream } : {}),
       // A blocked network, an HTTP status or our deadline: only on failure.
       ...(buildingsCause ? { cause: buildingsCause } : {}),

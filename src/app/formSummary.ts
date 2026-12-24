@@ -2,8 +2,8 @@ import { getLang } from '../lib/i18n.js';
 import { placeShortName, summaryWhen } from '../lib/helpers.js';
 import { el, button } from './dom';
 
-// On a phone, once a result is on screen, the form folds into a two-line
-// summary (start and end, the time, "Modifier") and the map takes the room. A
+// On a phone, once a result is on screen, the form folds into a short
+// summary (start, stop and end, the time, "Modifier") and the map takes the room. A
 // tap on it opens the form in its place, and the arrow under the form folds it
 // back. CSS shows both under 601px only; on a wider screen these classes
 // change nothing.
@@ -31,9 +31,11 @@ function setFolded(folded: boolean) {
 
 // The search on screen, rewritten at each scrubbed instant.
 export function updateFormSummary(
-  { start, end, date, time, today }: { start: string; end: string; date: string; time: string; today: string },
+  { start, via, end, date, time, today }: { start: string; via: string; end: string; date: string; time: string; today: string },
 ) {
   el('summary-start').textContent = placeShortName(start);
+  el('summary-via').textContent = placeShortName(via);
+  el('summary-stop').hidden = !via;
   el('summary-end').textContent = placeShortName(end);
   el('summary-when').textContent = summaryWhen(date, time, today, getLang());
 }

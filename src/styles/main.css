@@ -304,7 +304,10 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
   box-sizing: border-box;
   box-shadow: 0 1px 3px rgba(0,0,0,0.3);
 }
+#summary-stop { display: flex; flex-direction: column; }
+#summary-stop[hidden] { display: none; }
 #summary-start::before { top: 4px; background: #22c55e; }
+#summary-via::before { top: 27px; background: #8b5cf6; border-radius: 3px; }
 #summary-end::before { bottom: 4px; background: #ef4444; }
 .summary-when {
   grid-area: when;
@@ -359,6 +362,25 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
   margin-bottom: 4px;
   padding-left: 4px;
 }
+/* On the end field's label line, which is empty past its word. */
+#add-via {
+  position: absolute;
+  right: 0;
+  top: -4px;
+  min-height: 24px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: #f0f2a0;
+  font-family: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+#add-via:hover { background: rgba(240,242,160,0.08); }
+#add-via:focus-visible { outline: 2px solid rgba(240,242,160,0.7); }
+#add-via[hidden],
+.input-wrap[hidden] { display: none; }
 #swap-btn {
   position: absolute;
   right: calc(50% - 15px);
@@ -445,6 +467,9 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
 }
 .clear-btn:hover { opacity: 1; background: rgba(240,242,160,0.08); }
 .input-wrap.has-value .clear-btn { display: flex; }
+/* It takes the whole field away, so it is there from the start. No locate
+   button beside it. */
+#clear-via { display: flex; right: 6px; }
 #search-panel input[type="date"],
 #search-panel input[type="time"] {
   padding: 8px 10px;
@@ -619,6 +644,8 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
 }
 #map .map-pin.start { background: #22c55e; }
 #map .map-pin.end { background: #ef4444; }
+/* A square, so it stands apart without its colour. */
+#map .map-pin.via { background: #8b5cf6; border-radius: 3px; }
 
 /* Route labels (map.js drawRouteLabel). The marker is a zero-size anchor on the
    route; the pill hangs above it, its tail pointing at the line. Dark like the
@@ -725,6 +752,7 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
 .pick-btn:hover { background: rgba(240,242,160,0.08); color: #f0f2a0; }
 .pick-btn[data-role="start"]:hover { color: #86beef; }
 .pick-btn[data-role="end"]:hover { color: #fca5a5; }
+.pick-btn[data-role="via"]:hover { color: #c4b5fd; }
 .leaflet-container .pick-popup a.leaflet-popup-close-button {
   display: flex;
   align-items: center;
@@ -1686,6 +1714,16 @@ body:has(#results.expanded) #depart-advice { display: none; }
     flex: 0 0 100%;
     min-width: 0;
   }
+  /* Room between two fields for #add-via's 24px, clear of the 44px squares of
+     the icons above and below it. */
+  .route-inputs { gap: 14px; }
+  #swap-btn { top: 57px; }
+  #add-via {
+    top: -9.5px;
+    height: 24px;
+    display: flex;
+    align-items: flex-end;
+  }
   .depart-row { width: 100%; }
   .split-btn { width: 100%; }
   /* A result on screen: the form folds into its summary line, and opens
@@ -1703,6 +1741,7 @@ body:has(#results.expanded) #depart-advice { display: none; }
      by side, and the text stops before both. */
   #search-panel input[type="text"] { padding-right: 90px; }
   .clear-btn { right: 54px; }
+  #clear-via { right: 15px; }
   #lang-btn,
   #loop-btn,
   #about-btn { position: relative; }
@@ -1741,7 +1780,7 @@ body:has(#results.expanded) #depart-advice { display: none; }
   #map { position: absolute; inset: 0; }
   /* Until ui.js measures it: the unfolded form's bottom edge, the only state
      before the script runs. The intro bubble would flash under the header. */
-  :root { --map-inset-top: calc(243px + var(--safe-top)); }
+  :root { --map-inset-top: calc(249px + var(--safe-top)); }
   #install-banner { position: relative; z-index: 1000; }
   #search-panel {
     margin: 8px calc(12px + var(--safe-right)) 0 calc(12px + var(--safe-left));

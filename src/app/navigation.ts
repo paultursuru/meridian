@@ -26,18 +26,18 @@ export async function restoreFromUrl(): Promise<boolean> {
   if (shared.time) input('inp-time').value = shared.time;
   if (shared.start) applyPlace('start', shared.start);
   if (shared.end)   applyPlace('end', shared.end);
+  if (shared.via)   applyPlace('via', shared.via);
   if (!shared.start || !shared.end) return false;
   // Links carry no country: resolve it so a Swiss link uses swisstopo.
   state.restoring = true;
-  const [startCC, endCC] = await Promise.all([
-    reverseGeocode(shared.start.lat, shared.start.lng).then(r => r.countryCode).catch(() => undefined),
-    reverseGeocode(shared.end.lat, shared.end.lng).then(r => r.countryCode).catch(() => undefined),
-  ]);
+  const country = (p: { lat: number; lng: number }) => reverseGeocode(p.lat, p.lng).then(r => r.countryCode).catch(() => undefined);
+  const [startCC, endCC, viaCC] = await Promise.all([country(shared.start), country(shared.end), shared.via && country(shared.via)]);
   state.restoring = false;
   // Back again meanwhile: running it now would push an unwanted entry.
   if (location.search !== search) return true;
   field('start').setPlace({ ...shared.start, countryCode: startCC });
   field('end').setPlace({ ...shared.end, countryCode: endCC });
+  if (shared.via) field('via').setPlace({ ...shared.via, countryCode: viaCC ?? undefined });
   if (shared.onboarding) track('onboarding', { via: 'link' });
   handleSearch({ onboarding: shared.onboarding, route: shared.route, loop: shared.loop });
   return true;
