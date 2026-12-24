@@ -1,7 +1,7 @@
 // Shareable-URL helpers: serialize a search (start/end coords + labels + the
 // wall-clock datetime at destination) into query params, and parse them back.
 // Params: from=lat,lng · to=lat,lng · fromq/toq=display labels · dt=YYYY-MM-DDTHH:MM
-// · r=sunny|shady: the route on screen · onboarding=1 when the search is the
+// · r=sunny|shady: the route on screen · loop=minutes: a walk back to `from` · onboarding=1 when the search is the
 // demo the "what do I do?" button opens
 
 const fmt = (n) => n.toFixed(5); // ~1 m precision
@@ -20,7 +20,13 @@ const coordLabel = ({ lat, lng }) => `${fmt(lat)}, ${fmt(lng)}`;
 
 const ROUTES = new Set(['sunny', 'shady']);
 
-export function buildShareQuery({ start, end, date, time, route = /** @type {string | null} */ (null), onboarding = false }) {
+// Wider than the menu, so links outlive a change of its durations.
+function parseLoop(s) {
+  const minutes = Number(s);
+  return Number.isInteger(minutes) && minutes >= 5 && minutes <= 60 ? minutes : null;
+}
+
+export function buildShareQuery({ start, end, date, time, route = /** @type {string | null} */ (null), loop = /** @type {number | null} */ (null), onboarding = false }) {
   const p = new URLSearchParams();
   p.set('from', `${fmt(start.lat)},${fmt(start.lng)}`);
   if (start.label) p.set('fromq', start.label);
@@ -28,6 +34,7 @@ export function buildShareQuery({ start, end, date, time, route = /** @type {str
   if (end.label) p.set('toq', end.label);
   if (date) p.set('dt', time ? `${date}T${time}` : date);
   if (ROUTES.has(route)) p.set('r', route);
+  if (loop) p.set('loop', String(loop));
   if (onboarding) p.set('onboarding', '1');
   return p.toString();
 }
@@ -39,7 +46,7 @@ export function withRoute(search, route) {
   return p.toString();
 }
 
-// Returns { start, end, date, time, route, onboarding } — start/end are
+// Returns { start, end, date, time, route, loop, onboarding } — start/end are
 // {lat, lng, label} or null when absent/invalid; a missing label falls back to
 // "lat, lng" so the input still shows something meaningful. route is null
 // unless r names one.
@@ -52,5 +59,5 @@ export function parseShareQuery(search) {
   const m = (p.get('dt') || '').match(/^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?$/);
   const r = p.get('r');
   const route = /** @type {'sunny' | 'shady' | null} */ (r && ROUTES.has(r) ? r : null);
-  return { start, end, date: m ? m[1] : null, time: m?.[2] ?? null, route, onboarding: p.get('onboarding') === '1' };
+  return { start, end, date: m ? m[1] : null, time: m?.[2] ?? null, route, loop: parseLoop(p.get('loop')), onboarding: p.get('onboarding') === '1' };
 }

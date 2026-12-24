@@ -1,11 +1,12 @@
 import { el } from './dom';
 
-// The language menu in the header: a disclosure that a second click, Escape,
-// a click elsewhere or Tab out of it closes.
-export function initLangMenu() {
-  const picker = el('lang-picker');
-  const btn = el('lang-btn');
-  const menu = el('lang-menu');
+// A menu in the header: a disclosure that a second click, Escape, a click
+// elsewhere or Tab out of it closes. `name` prefixes the three ids. Returns
+// what closes it.
+export function initHeaderMenu(name: 'lang' | 'loop') {
+  const picker = el(`${name}-picker`);
+  const btn = el(`${name}-btn`);
+  const menu = el(`${name}-menu`);
   const setOpen = (open: boolean) => {
     btn.setAttribute('aria-expanded', String(open));
     menu.hidden = !open;
@@ -24,4 +25,5 @@ export function initLangMenu() {
   picker.addEventListener('focusout', (e: FocusEvent) => {
     if (e.relatedTarget && !picker.contains(e.relatedTarget as Node)) setOpen(false);
   });
+  return () => setOpen(false);
 }
