@@ -46,7 +46,7 @@ let glLoaded = false;
 let routeLayers   = [];
 let routeLabels   = {};
 let markerLayers  = [];
-let previewMarkers = { start: null, end: null };
+let previewMarkers = { start: null, end: null, via: null };
 let hereMarker = null;
 // The routes last handed to displayRoutes, and which one the drawer has
 // selected. Kept here because the two are drawn differently (see drawRoutes):
@@ -403,8 +403,13 @@ function watchBasemapErrors(glLayer) {
   });
 }
 
+const pickLabel = (role) => {
+  if (role !== 'via') return role === 'start' ? 'map_pick_start' : 'map_pick_end';
+  return drawn?.via || previewMarkers.via ? 'map_pick_via_move' : 'map_pick_via';
+};
+
 // Click anywhere on the map to use that spot as an endpoint, so a walk can be
-// planned without typing an address at all. A popup with the two roles in it
+// planned without typing an address at all. A popup with the roles in it
 // rather than a mode armed beforehand: the map is a pan/zoom surface, and a
 // bare click can't be allowed to move a pin on its own. Leaflet's own popup
 // carries the parts that are tedious by hand — anchored to a latlng, so it
@@ -414,11 +419,13 @@ function openPickPopup(e) {
   box.setAttribute('role', 'group');
   box.setAttribute('aria-label', tr('map_pick_label'));
 
-  for (const role of ['start', 'end']) {
+  // A stop needs a trip to be added to.
+  const trip = drawn || (previewMarkers.start && previewMarkers.end);
+  for (const role of trip ? ['start', 'end', 'via'] : ['start', 'end']) {
     const btn = L.DomUtil.create('button', 'pick-btn', box);
     btn.type = 'button';
     btn.dataset.role = role;
-    btn.textContent = tr(role === 'start' ? 'map_pick_start' : 'map_pick_end');
+    btn.textContent = tr(pickLabel(role));
     L.DomEvent.on(btn, 'click', () => {
       _map.closePopup();
       window.dispatchEvent(new CustomEvent('map-point-picked', {
@@ -462,7 +469,7 @@ export function clearMap() {
   drawn = null;
   markerLayers.forEach(l => _map.removeLayer(l));
   markerLayers = [];
-  for (const role of ['start', 'end']) {
+  for (const role of Object.keys(previewMarkers)) {
     if (previewMarkers[role]) { _map.removeLayer(previewMarkers[role]); previewMarkers[role] = null; }
   }
   clearApproxLocation();
@@ -557,9 +564,9 @@ export function setActiveRoute(type) {
 // fit: frame the two ends. Only a search's first render asks for it: a
 // scrubber tick or the vegetation pass redraws the same routes, and refitting
 // then undid whatever zoom or pan the user had made to look at a street.
-export function displayRoutes(startC, endC, sunny, shady, { fit = true } = {}) {
+export function displayRoutes(startC, endC, sunny, shady, { fit = true, via = /** @type {{ lat: number, lng: number } | null} */ (null) } = {}) {
   clearMap();
-  drawn = { sunny, shady };
+  drawn = { sunny, shady, via };
   drawRoutes();
 
   markerLayers.push(L.marker([startC.lat, startC.lng], { icon: pinIcon('start'), keyboard: false }).addTo(_map));
@@ -567,8 +574,11 @@ export function displayRoutes(startC, endC, sunny, shady, { fit = true } = {}) {
   const loop = startC.lat === endC.lat && startC.lng === endC.lng;
   if (!loop) markerLayers.push(L.marker([endC.lat, endC.lng], { icon: pinIcon('end'), keyboard: false }).addTo(_map));
 
+  if (via) markerLayers.push(L.marker([via.lat, via.lng], { icon: pinIcon('via'), keyboard: false }).addTo(_map));
+
   if (fit) {
-    fitWithChrome(loop
+    // Nor do the two ends say how far a stop takes the walk.
+    fitWithChrome(loop || via
       ? L.latLngBounds([sunny, shady].flatMap(rt => (rt ? rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]) : [])))
       : L.latLngBounds([startC.lat, startC.lng], [endC.lat, endC.lng]));
   }

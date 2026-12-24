@@ -38,8 +38,8 @@ const MAX_WAIT_MS = 5000;
 // Umami keeps where routes are searched, not who searched them: route points
 // rounded to ~100 m (3 decimals), and the typed labels, which can be a home
 // address, dropped. Applied to the page URL and the referrer of every send.
-const DROPPED = ['fromq', 'toq'];
-const POINTS = ['from', 'to'];
+const DROPPED = ['fromq', 'toq', 'viaq'];
+const POINTS = ['from', 'to', 'via'];
 const LAT_LNG = /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/;
 
 export function coarsenUrl(url) {

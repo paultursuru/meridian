@@ -56,7 +56,7 @@ initSunInfo();
 initDepartAdvice();
 initIntro({ onStartDemo: startOnboarding });
 setDepartureNow();
-initFields({ onSubmit: () => handleSearch(), onFocus: leaveOnboarding, onPlaceChange: leaveSearch });
+initFields({ onSubmit: () => handleSearch(), onFocus: leaveOnboarding, onPlaceChange: leaveSearch, onStopChange: () => handleSearch() });
 initGeoButtons({ onPlaceChange: leaveSearch });
 initDeparture({ onSearch: () => handleSearch() });
 initShareButton();
