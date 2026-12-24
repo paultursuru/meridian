@@ -1,3 +1,4 @@
+import { clearDepartAdvice } from './departAdvice';
 import { reverseGeocode } from '../lib/geocode.js';
 import { parseShareQuery } from '../lib/share.js';
 import { ONBOARDING } from '../lib/onboarding.js';
@@ -71,6 +72,7 @@ export function resetSearch() {
   setDepartureNow();
   hideResults();
   hideScrubber();
+  clearDepartAdvice();
   hideFormSummary();
   showQualityNote(null);
   setStatus(null);

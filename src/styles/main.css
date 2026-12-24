@@ -1188,6 +1188,36 @@ body:has(#results.expanded) #hour-badges { display: none; }
 }
 #hour-bubble[hidden] { display: none; }
 
+/* ── When to leave, on the badges' row: room is kept for both badges ── */
+#depart-advice {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  max-width: calc(100% - 104px);
+}
+#depart-advice-go,
+#depart-advice-text {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 5px 12px;
+  background: #0e120a;
+  border: 1.5px solid rgba(240,242,160,0.2);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+  color: #d8dbc8;
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  text-align: left;
+}
+#depart-advice-go { border-color: rgba(240,242,160,0.6); color: #f0f2a0; cursor: pointer; }
+#depart-advice-go[hidden],
+#depart-advice-text[hidden] { display: none; }
+#depart-advice-go:focus-visible { outline: 2px solid #f0f2a0; outline-offset: -5px; }
+body:has(#results.expanded) #depart-advice { display: none; }
+
 /* ── Quality note (OSM height-data coverage hint, review 3.5; data-failure warning, review #2 §1.1) ── */
 #quality-note {
   display: none;
@@ -1752,6 +1782,14 @@ body:has(#results.expanded) #hour-badges { display: none; }
     box-shadow: 0 -4px 16px rgba(0,0,0,0.4);
     z-index: 2001;
   }
+  /* The advice heads the block, which grows: the panel keeps clear of it. */
+  #time-scrubber:has(#depart-advice > :not([hidden])) { flex-wrap: wrap; }
+  #depart-advice { position: static; flex: 0 0 100%; max-width: none; }
+  #depart-advice:not(:has(> :not([hidden]))) { display: contents; }
+  body:has(#results.expanded) #depart-advice { display: block; }
+  #depart-advice-go,
+  #depart-advice-text { width: 100%; box-shadow: none; }
+  body:has(#depart-advice > :not([hidden])) #results { padding-bottom: calc(112px + var(--safe-bottom)); }
   #time-scrubber.panel-collapsed { transform: translateX(-100%); }
   #time-scrubber { transition: transform 0.32s cubic-bezier(0.4,0,0.2,1); }
 

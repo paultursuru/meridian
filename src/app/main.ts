@@ -6,6 +6,7 @@ import { urlHasSearch } from './state';
 import { initIntro, hideOnboardingButton, hideAppDescription } from './intro';
 import { initSplash } from './splash';
 import { initSunInfo } from './sunInfo';
+import { initDepartAdvice } from './departAdvice';
 import { initFields, pinFilledFields, anyFieldFilled } from './fields';
 import { initDeparture, setDepartureNow } from './departure';
 import { initGeoButtons, initLocateMe, prefillFromRelaunch, initInitialMapCenter } from './geo';
@@ -51,6 +52,7 @@ window.addEventListener('route-select', (e: Event) => {
 
 initSearch();
 initSunInfo();
+initDepartAdvice();
 initIntro({ onStartDemo: startOnboarding });
 setDepartureNow();
 initFields({ onSubmit: () => handleSearch(), onFocus: leaveOnboarding, onPlaceChange: leaveSearch });
