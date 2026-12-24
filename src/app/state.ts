@@ -4,6 +4,10 @@ import type { Place } from './dom';
 // The search whose routes are on screen, as the next one sees it.
 export type ShownSearch = { restore(): void };
 
+type Point = { lat: number; lng: number };
+// bestAt: the sunniest and the shadiest route's scores at any instant, 0 to 1.
+export type DirectTrip = { start: Point; end: Point; bestAt(at: Date): { sunny: number; shady: number } };
+
 // Flags shared by the search, the demo and the history handling.
 export const state = {
   // Bumped by each search and by resetSearch, so a stale search's
@@ -31,6 +35,8 @@ export const state = {
   // The places of the search on screen, as the search resolved them: a
   // typed address was geocoded, and its field holds only the text.
   searchEnds: null as { start: Place; end: Place; via: Place | null } | null,
+  // The last trip without a stop: what a stop between the same ends is compared to.
+  directTrip: null as DirectTrip | null,
 };
 
 // A complete search in the URL marks a search's history entry.

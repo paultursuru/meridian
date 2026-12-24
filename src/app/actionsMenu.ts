@@ -67,7 +67,7 @@ export function initActionsMenu(
     if (locating) return;
     locating = true;
     const minutes = Number(choice.dataset.minutes);
-    track('loop', { minutes });
+    track('loop', { stage: 'clicked', minutes });
     onLoopStart();
     setDepartureNow();
     try { await startLoop(minutes, onLoop); }

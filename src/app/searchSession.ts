@@ -420,6 +420,47 @@ export function createSearchSession(ctx: SearchContext) {
     setDepartAdvice({ sunny: pick(sunnyGoal), shady: pick('shady'), sunnyGoal }, destTz, activeRoute());
   }
 
+  const bestAt = (at: Date) => {
+    const scoreOf = scorerAt(at);
+    const scores = routes.map((rt: (typeof routes)[number]) => scoreOf(rt).score);
+    return { sunny: Math.max(...scores), shady: Math.min(...scores) };
+  };
+
+  // What the stop changes, in points: more sun on the sunniest route, more
+  // shade on the shadiest. Nothing to compare with when the trip was never
+  // searched without it, a shared link for one.
+  function stopGain() {
+    const same = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => a.lat === b.lat && a.lng === b.lng;
+    const direct = state.directTrip;
+    if (!direct || !same(direct.start, startC) || !same(direct.end, endC)) return {};
+    const before = direct.bestAt(currentInstant), after = bestAt(currentInstant);
+    return {
+      sun_gain: Math.round((after.sunny - before.sunny) * 100),
+      shade_gain: Math.round((before.shady - after.shady) * 100),
+    };
+  }
+
+  // What the loop, the stop or the meeting gave. The failures are in `search`,
+  // which carries the same flags.
+  function reportFeature() {
+    if (!ranked) return;
+    const { sunny, shady } = ranked;
+    const shown = activeRoute() === 'shady' ? shady : sunny;
+    const minutes = (s: number) => Math.round(s / 60);
+    // No sun at night, and none to trust without the buildings.
+    const lit = !night && buildingsStatus !== 'failed';
+    const levels = lit
+      ? { sun: Math.round(sunny.sunScore * 100), shade: 100 - Math.round(shady.sunScore * 100) }
+      : { night };
+    // Missing trees would pass for a gain, or hide one.
+    const comparable = lit && vegStatus === 'ok';
+    if (comparable && !viaC && !spots) state.directTrip = { start: startC, end: endC, bestAt };
+    if (loop) track('loop', { stage: 'shown', minutes: loop, walk: minutes(shown.duration), loops: routes.length, ...levels });
+    if (viaC) track('via', { stage: 'shown', ...levels, ...(comparable ? stopGain() : {}) });
+    const spot = spotOf(shown);
+    if (spot) track('meet', { stage: 'shown', gap: minutes(Math.abs(spot.fromStart - spot.fromEnd)), ...levels });
+  }
+
   // Once per search: right away at night, else once vegetation settles and
   // status and delta are final.
   function reportSearch() {
@@ -440,6 +481,7 @@ export function createSearchSession(ctx: SearchContext) {
       // The demo is the same search for everyone: kept apart from real ones.
       ...(demo ? { onboarding: true } : {}),
     });
+    reportFeature();
   }
 
   return { showFirst, applyWeather, announceResult, startScrubber, applyVegetation, reportSearch, scoreDay };

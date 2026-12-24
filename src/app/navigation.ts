@@ -128,7 +128,7 @@ export function leaveSearch({ keepOther }: { keepOther: boolean }) {
 // two people. Without two places yet, the form asks for them.
 export function startMeeting() {
   leaveOnboarding();
-  track('meet');
+  track('meet', { stage: 'clicked' });
   // A loop's end repeats its start: the other person's place is still to give.
   if (state.loop || (input('inp-start').value && input('inp-start').value === input('inp-end').value)) {
     leaveSearch({ keepOther: true });
