@@ -623,7 +623,7 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
 /* Route labels (map.js drawRouteLabel). The marker is a zero-size anchor on the
    route; the pill hangs above it, its tail pointing at the line. Dark like the
    drawer, with its dots and text colours; the border carries the two ends of
-   the route gradient (SUN_RGB / SHADE_RGB in map.js). */
+   the route gradient (SUN_RGB / SHADE_RGB in shadeColor.js). */
 #map .route-label-pill {
   position: absolute;
   left: 0;
@@ -999,6 +999,42 @@ body:has(#results.expanded) #hour-badges { display: none; }
   flex: 1;
   min-width: 0;
   accent-color: #f0f2a0;
+}
+/* The rail is the day's sun (ui.js#setScrubberRibbon), plain until it is
+   scored. Forced colours keep the native slider. */
+@media (forced-colors: none) {
+  #scrubber-range {
+    --thumb: 16px; /* twice SCRUBBER_THUMB_HALF_PX in ui.js */
+    appearance: none;
+    /* 24px to grab, 20px in the layout. */
+    height: 24px;
+    margin: -2px 0;
+    background: none;
+    --rail: var(--ribbon, rgba(216,219,200,0.45));
+    cursor: pointer;
+  }
+  #scrubber-range::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--rail); }
+  #scrubber-range::-moz-range-track { height: 8px; border-radius: 4px; background: var(--rail); }
+  #scrubber-range::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: -4px;
+    border: 0;
+    border-radius: 50%;
+    background: #f0f2a0;
+    /* Sets it apart from the ribbon under it. */
+    box-shadow: 0 0 0 3px #161b12;
+  }
+  #scrubber-range::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 0;
+    border-radius: 50%;
+    background: #f0f2a0;
+    box-shadow: 0 0 0 3px #161b12;
+  }
+  #scrubber-range:focus-visible { outline: 2px solid #f0f2a0; outline-offset: 2px; }
 }
 
 /* ── Eclipse marker (2026-08-12, Swiss routes; see sun.js#ECLIPSE_2026) ── */

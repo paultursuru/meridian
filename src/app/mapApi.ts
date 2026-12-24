@@ -3,6 +3,7 @@ import { withRoute } from '../lib/share.js';
 import { browserInitialView } from '../lib/initialView.js';
 import { urlHasSearch } from './state';
 import { syncDepartAdvice } from './departAdvice';
+import { syncSunRibbon } from './sunRibbon';
 
 // main.ts loads map.js with a dynamic import so Leaflet + MapLibre keep their
 // own chunk. Everything else reaches it through this binding: a static import
@@ -43,6 +44,7 @@ export function selectRoute(type: string) {
   setActiveTab(type);
   map.setActiveRoute(type);
   syncDepartAdvice(type);
+  syncSunRibbon(type);
   if (!urlHasSearch()) return;
   const search = '?' + withRoute(location.search, type);
   if (search !== location.search) history.replaceState(history.state, '', location.pathname + search);

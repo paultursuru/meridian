@@ -3,6 +3,7 @@ import leafletCss from 'leaflet/dist/leaflet.css?inline';
 import { collapseDrawer, bottomOverlayPx, leftOverlayPx, topOverlayPx, syncMapTop, mapInsetTopPx, SIDE_PANEL_MQ } from './ui.js';
 import { FIT_MAX_ZOOM, FIT_PADDING, clampFitPadding } from './mapFit.js';
 import { labelAnchors } from './routeLabels.js';
+import { shadeColor } from './shadeColor.js';
 import { tr } from './i18n.js';
 import { browserInitialView } from './initialView.js';
 import { track } from './analytics.js';
@@ -64,18 +65,6 @@ const SWAP_FADE_MS = 450;
 // way", its sun and shade are in its own tab.
 const ALT_COLOR = '#7f8391';
 
-// Gradient endpoints: following brand light yellow (sun, #f0f2a0) → brand violet/lilac (shade, #e8c8f0) 
-// but a little bit less pale for contrast purposes
-const SUN_RGB   = [247, 245, 109];
-const SHADE_RGB = [231, 135, 255];
-
-function lerpColor(t) {
-  const r = Math.round(SUN_RGB[0] + (SHADE_RGB[0] - SUN_RGB[0]) * t);
-  const g = Math.round(SUN_RGB[1] + (SHADE_RGB[1] - SUN_RGB[1]) * t);
-  const b = Math.round(SUN_RGB[2] + (SHADE_RGB[2] - SUN_RGB[2]) * t);
-  return `rgb(${r},${g},${b})`;
-}
-
 // Draws a route as per-segment colored polylines using shade data.
 // segShade covers every segment (i → i+1), so each entry maps directly to its two endpoints.
 function drawGradientRoute(coords, segShade, weight, onClick) {
@@ -121,7 +110,7 @@ function drawGradientRoute(coords, segShade, weight, onClick) {
     const [lng1, lat1] = coords[j];
     const [lng2, lat2] = coords[j + 1];
     const seg = L.polyline([[lat1, lng1], [lat2, lng2]], {
-      color: lerpColor(t),
+      color: shadeColor(t),
       weight,
       opacity: 1,
       lineCap: 'round',
