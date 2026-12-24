@@ -2,7 +2,7 @@ import { getSun, getSunTimes, makeSunSampler, isGrazingSun, GRAZING_SUN_DEG, isE
 import { heightNote, type fetchBuildings } from '../lib/buildings.js';
 import type { fetchVegetation } from '../lib/trees.js';
 import type { buildRoutes } from '../lib/routing.js';
-import { scoreRoute, rankRoutes } from '../lib/shadow.js';
+import { routeScorer, rankRoutes } from '../lib/shadow.js';
 import { departureInstants, quarterHours, scoreDepartures, pickDeparture } from '../lib/bestDeparture.js';
 import { deciduousLeafFrac } from '../lib/season.js';
 import { dateValueInZone, formatTimeInZone, minutesInZone } from '../lib/timezone.js';
@@ -17,6 +17,7 @@ import { track } from '../lib/analytics.js';
 import { map, selectRoute, reselectActiveRoute, activeRoute } from './mapApi';
 import { el, input } from './dom';
 import { state, urlHasSearch } from './state';
+import { restoreStop } from './fields';
 import { updateSunInfo, updateMapWeather } from './sunInfo';
 import { syncHourBadges } from './hourBadges';
 import { setDepartAdvice, clearDepartAdvice } from './departAdvice';
@@ -41,8 +42,11 @@ export type ShadeData = Pick<BuildingsResult, 'buildings' | 'status' | 'source'>
 export type SearchContext = {
   startC: { lat: number; lng: number; countryCode?: string };
   endC: { lat: number; lng: number; countryCode?: string };
+  // The stop on the way, null without one.
+  viaC: { lat: number; lng: number; countryCode?: string } | null;
   startQ: string;
   endQ: string;
+  viaQ: string;
   demo: boolean;
   searchStart: number;
   midLat: number;
@@ -67,7 +71,7 @@ export type SearchContext = {
 // Buildings are fixed for the search; weather and vegetation land later, and
 // the scrubber moves the instant.
 export function createSearchSession(ctx: SearchContext) {
-  const { startC, endC, startQ, endQ, demo, searchStart, midLat, midLng, destTz, tDate, sun, night, switzerland, routes, shade, route, loop, stale } = ctx;
+  const { startC, endC, viaC, startQ, endQ, viaQ, demo, searchStart, midLat, midLng, destTz, tDate, sun, night, switzerland, routes, shade, route, loop, stale } = ctx;
 
   const sunTimes = getSunTimes(tDate, midLat, midLng);
   // Fixed per search (the scrubber stays in the day). Gates the marker.
@@ -118,9 +122,11 @@ export function createSearchSession(ctx: SearchContext) {
     syncHourBadges(w?.cloudCover ?? null);
   }
 
+  const via = viaC && { ...viaC, label: viaQ };
   const shareUrl = (atDate: Date) => location.pathname + '?' + buildShareQuery({
     start: { ...startC, label: startQ },
     end:   { ...endC,   label: endQ },
+    via,
     date: dateValueInZone(atDate, destTz),
     time: formatTimeInZone(atDate, destTz),
     route: activeRoute(),
@@ -131,11 +137,15 @@ export function createSearchSession(ctx: SearchContext) {
 
   const summarize = (atDate: Date) => updateFormSummary({
     start: startQ,
+    via: viaQ,
     end: loop ? tr('loop_summary', { min: String(loop) }) : endQ,
     date: dateValueInZone(atDate, destTz),
     time: formatTimeInZone(atDate, destTz),
     today: dateValueInZone(new Date(), destTz),
   });
+
+  const scorerAt = (atDate: Date) =>
+    routeScorer(routes, buildings, trees, makeSunSampler(atDate, midLat, midLng), leafFrac, forests);
 
   // Re-scores the fetched routes for one instant and redraws. Only the sun
   // moves, so this is cheap enough for every scrubber tick. Only the first
@@ -154,16 +164,16 @@ export function createSearchSession(ctx: SearchContext) {
 
     // The sun moves ~11° over a 45-min walk: each segment is scored at its
     // estimated arrival time.
-    const sunSampler = makeSunSampler(atDate, midLat, midLng);
+    const scoreOf = scorerAt(atDate);
     routes.forEach(rt => {
-      const { score, segShade } = scoreRoute(rt, buildings, trees, sunSampler, leafFrac, forests);
+      const { score, segShade } = scoreOf(rt);
       rt.sunScore = score;
       rt.segShade = segShade;
     });
     ranked = rankRoutes(routes, night);
     delta = ranked.delta;
 
-    map.displayRoutes(startC, endC, ranked.sunny, single ? null : ranked.shady, { fit });
+    map.displayRoutes(startC, endC, ranked.sunny, single ? null : ranked.shady, { fit, via: viaC });
     showResults(ranked.sunny, ranked.shady, single, night, heightState === 'failed');
 
     // The URL always holds the instant on screen, scrubbed or not.
@@ -183,7 +193,7 @@ export function createSearchSession(ctx: SearchContext) {
       state.searchEntryPushed = true;
     }
     state.shown = { restore };
-    state.searchEnds = { start: { ...startC, label: startQ }, end: { ...endC, label: endQ } };
+    state.searchEnds = { start: { ...startC, label: startQ }, end: { ...endC, label: endQ }, via };
     // The demo button is for the empty app only.
     hideOnboardingButton(true);
     // Whatever moves the map's top edge goes before the fit, which frames
@@ -283,6 +293,7 @@ export function createSearchSession(ctx: SearchContext) {
     showOnboardingNote(demo);
     el('results').classList.add('on');
     if (scrubberShown) reshowScrubber();
+    restoreStop(via);
     input('inp-date').value = dateValueInZone(currentInstant, destTz);
     input('inp-time').value = formatTimeInZone(currentInstant, destTz);
   }
@@ -304,9 +315,9 @@ export function createSearchSession(ctx: SearchContext) {
     if (night || buildingsStatus === 'failed') return;
     const from = tDate.getTime();
     const score = (instants: number[]) => {
-      const samplers = new Map(instants.map(t => [t, makeSunSampler(new Date(t), midLat, midLng)]));
+      const scorers = new Map(instants.map(t => [t, scorerAt(new Date(t))]));
       return scoreDepartures(routes, instants, {
-        scoreAt: (rt: (typeof routes)[number], t: number) => scoreRoute(rt, buildings, trees, samplers.get(t)!, leafFrac, forests).score,
+        scoreAt: (rt: (typeof routes)[number], t: number) => scorers.get(t)!(rt).score,
         // A task, not a microtask: taps and drags get in between.
         pause: () => new Promise(resolve => setTimeout(resolve)),
         stale,
@@ -352,6 +363,7 @@ export function createSearchSession(ctx: SearchContext) {
       night, single,
       delta,
       ...(loop ? { loop } : {}),
+      ...(viaC ? { via: true } : {}),
       ...(vegUpstream ? { upstream: vegUpstream } : {}),
       // A blocked network, an HTTP status or our deadline: only on failure.
       ...(buildingsCause ? { cause: buildingsCause } : {}),

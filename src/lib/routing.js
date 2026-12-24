@@ -68,9 +68,9 @@ function routingTimeoutError() {
 // user really wants to walk: the 2026-08-05 report came from typing "ouchy",
 // which Nominatim resolved to a farm in Queensland, Australia. Catching it
 // here turns a raw upstream 400 into a message that names the actual problem.
-const MAX_WALK_M = 300_000;
+export const MAX_WALK_M = 300_000;
 
-function tooFarError() {
+export function tooFarError() {
   const err = new Error('walking distance beyond MAX_WALK_M');
   err.code = 'TOO_FAR';
   return err;
@@ -145,7 +145,7 @@ export async function orsPost(body) {
   throw routingUnavailableError(lastStatus, true);
 }
 
-async function orsAlts(start, end) {
+export async function orsAlts(start, end) {
   return orsPost({
     coordinates: [[start.lng, start.lat], [end.lng, end.lat]],
     elevation: true,

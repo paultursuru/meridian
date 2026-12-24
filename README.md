@@ -79,6 +79,7 @@ meridian/
 │   │   ├── pwa.js            # install-prompt banner, standalone-mode detection, service worker registration
 │   │   ├── routing.js        # ORS proxy fetch, alternative routes, dedup by geometry overlap
 │   │   ├── loops.js          # Loops back to the start, near a given duration
+│   │   ├── via.js            # Routes through a point on the way: two legs, paired
 │   │   ├── season.js         # leaf-coverage fraction by date (deciduous vs evergreen)
 │   │   ├── shadow.js         # per-segment shadow scoring (sun-ray vs polygon)
 │   │   ├── share.js          # shareable-URL serialization (from/to/date/time query params)

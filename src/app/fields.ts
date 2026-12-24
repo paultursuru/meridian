@@ -2,6 +2,7 @@ import { initAutocomplete } from '../lib/autocomplete.js';
 import { reverseGeocode } from '../lib/geocode.js';
 import { track } from '../lib/analytics.js';
 import { map, mapLoaded, viewCenter } from './mapApi';
+import { state } from './state';
 import { el, input, button, type Role, type Autocomplete, type Place } from './dom';
 
 const ac = {} as Record<Role, Autocomplete>;
@@ -12,10 +13,20 @@ export const field = (role: Role) => ac[role];
 // one filled without an `input` event (autofill, dictation) must still
 // search, and handleSearch says what's missing.
 export function syncInputState() {
-  const sVal = input('inp-start').value.trim();
-  const eVal = input('inp-end').value.trim();
-  input('inp-start').closest('.input-wrap')!.classList.toggle('has-value', !!sVal);
-  input('inp-end').closest('.input-wrap')!.classList.toggle('has-value', !!eVal);
+  for (const role of ROLES) el(`wrap-${role}`).classList.toggle('has-value', !!input(`inp-${role}`).value.trim());
+}
+
+// The stop's field only shows once a stop is asked for.
+function showStop(on: boolean) {
+  el('wrap-via').hidden = !on;
+  button('add-via').hidden = on;
+}
+
+function closeStop() {
+  ac.via.clear();
+  pickToken.via++;
+  if (mapLoaded()) map.clearPreviewPin('via');
+  showStop(false);
 }
 
 // Bias a lookup towards the other endpoint once resolved, else the map.
@@ -25,17 +36,18 @@ export const searchAnchor = (other: Role) => ac[other].getPlace() ?? viewCenter(
 // has loaded, pinFilledFields pins it once it has.
 export function applyPlace(role: Role, place: Place, pinOptions?: { pan?: boolean }) {
   ac[role].setPlace(place);
+  if (role === 'via') showStop(true);
   if (mapLoaded()) map.setPreviewPin(role, place, pinOptions);
   syncInputState();
 }
 
-const ROLES: Role[] = ['start', 'end'];
+const ROLES: Role[] = ['start', 'via', 'end'];
 
 export const anyFieldFilled = () => ROLES.some(role => ac[role].getPlace());
 
 // Pins what the fields got before the map loaded: a suggestion picked, a
 // shared link restoring. A single place is shown, as picking it would have;
-// with two, a search is next and frames them both.
+// with more, a search is next and frames them all.
 export function pinFilledFields() {
   const filled = ROLES.filter(role => ac[role].getPlace());
   for (const role of filled) map.setPreviewPin(role, ac[role].getPlace()!, { pan: filled.length === 1 });
@@ -44,7 +56,7 @@ export function pinFilledFields() {
 // A point picked on the map (openPickPopup in map.js). The coordinates fill
 // the field at once so the point is usable, then the address replaces them.
 // A failed lookup keeps them, with no country: a Swiss route uses Overpass.
-const pickToken = { start: 0, end: 0 };
+const pickToken = { start: 0, end: 0, via: 0 };
 
 async function fillFromMap(role: Role, lat: number, lng: number) {
   const token = ++pickToken[role];
@@ -59,6 +71,35 @@ async function fillFromMap(role: Role, lat: number, lng: number) {
   } catch { /* the coordinates stay in the field */ }
 }
 
+// A stop picked on the map joins the trip on screen, which is searched again
+// at the same time of day. Without one, it only waits in its field.
+async function addStop(lat: number, lng: number, onStopChange: () => void) {
+  const generation = state.searchGeneration;
+  await fillFromMap('via', lat, lng);
+  // Another search started, or Back, during the lookup.
+  if (state.shown && generation === state.searchGeneration && ac.via.getPlace()) onStopChange();
+}
+
+function removeStop(onStopChange: () => void) {
+  const searched = state.shown && state.searchEnds?.via;
+  closeStop();
+  button('add-via').focus();
+  // From a point back to itself with no stop and no duration: nothing to ask.
+  const nowhere = input('inp-start').value.trim() === input('inp-end').value.trim() && !state.loop;
+  if (searched && !nowhere) onStopChange();
+}
+
+// The search that changed the stop failed, and the routes it was to replace
+// are back. Text still to be resolved stays, to be corrected.
+export function restoreStop(via: Place | null) {
+  if (input('inp-via').value.trim() && !ac.via.getPlace()) return;
+  closeStop();
+  if (!via) return;
+  ac.via.setPlace(via);
+  showStop(true);
+  syncInputState();
+}
+
 function clearField(role: Role) {
   ac[role].clear();
   if (mapLoaded()) map.clearPreviewPin(role);
@@ -68,6 +109,7 @@ function clearField(role: Role) {
 
 // A loop ends where it starts: the end field says so, with a single pin.
 export function mirrorStart() {
+  closeStop();
   ac.end.setState(ac.start.getState());
   if (mapLoaded()) map.clearPreviewPin('end');
   syncInputState();
@@ -87,12 +129,12 @@ function swapEndpoints() {
     .style.transform = `rotate(${swapAngle}deg)`;
 }
 
-export const fieldStates = () => ({ start: ac.start.getState(), end: ac.end.getState() });
+export const fieldStates = () => ({ start: ac.start.getState(), end: ac.end.getState(), via: ac.via.getState() });
 
 // Puts back what fieldStates took, pins included. No pan: the map stays on
 // the trip the user was looking at. `resolved`: where the search found each
 // end, for a typed one still reading as it did then.
-export function restoreFields(states: ReturnType<typeof fieldStates>, resolved: Record<Role, Place> | null) {
+export function restoreFields(states: ReturnType<typeof fieldStates>, resolved: Record<Role, Place | null> | null) {
   for (const role of ROLES) {
     ac[role].setState(states[role]);
     const found = resolved?.[role];
@@ -100,12 +142,14 @@ export function restoreFields(states: ReturnType<typeof fieldStates>, resolved: 
     const place = ac[role].getPlace();
     if (place && mapLoaded()) map.setPreviewPin(role, place, { pan: false });
   }
+  showStop(!!states.via.value);
   syncInputState();
 }
 
 export function resetFields() {
   ac.start.clear();
   ac.end.clear();
+  closeStop();
   // A reverse geocode still running for a map pick must not refill a field.
   pickToken.start++;
   pickToken.end++;
@@ -117,7 +161,8 @@ export function resetFields() {
 type PlaceChange = (opts: { keepOther: boolean }) => void;
 
 export function initFields(
-  { onSubmit, onFocus, onPlaceChange }: { onSubmit: () => void; onFocus: () => void; onPlaceChange: PlaceChange },
+  { onSubmit, onFocus, onPlaceChange, onStopChange }:
+  { onSubmit: () => void; onFocus: () => void; onPlaceChange: PlaceChange; onStopChange: () => void },
 ) {
   const onSelect = (role: Role) => (p: { lat: number; lng: number }) => {
     onPlaceChange({ keepOther: true });
@@ -126,15 +171,27 @@ export function initFields(
   };
   ac.start = initAutocomplete(input('inp-start'), { onSelect: onSelect('start'), getAnchor: () => searchAnchor('end') });
   ac.end   = initAutocomplete(input('inp-end'),   { onSelect: onSelect('end'),   getAnchor: () => searchAnchor('start') });
+  ac.via   = initAutocomplete(input('inp-via'),   { onSelect: onSelect('via'),   getAnchor: () => searchAnchor('start') });
   ROLES.forEach(role => input(`inp-${role}`).addEventListener('input', syncInputState));
   syncInputState();
 
   window.addEventListener('map-point-picked', (e: Event) => {
     const { role, lat, lng } = (e as CustomEvent<{ role: Role; lat: number; lng: number }>).detail;
+    if (role === 'via') {
+      addStop(lat, lng, onStopChange);
+      return;
+    }
     onPlaceChange({ keepOther: false });
     fillFromMap(role, lat, lng);
   });
-  ROLES.forEach(role => button(`clear-${role}`).addEventListener('click', () => clearField(role)));
+  (['start', 'end'] as const).forEach(role => button(`clear-${role}`).addEventListener('click', () => clearField(role)));
+  button('clear-via').addEventListener('click', () => removeStop(onStopChange));
+  button('add-via').addEventListener('click', () => {
+    // As focusing any field does: first, since it closes this one.
+    onFocus();
+    showStop(true);
+    input('inp-via').focus();
+  });
   button('swap-btn').addEventListener('click', swapEndpoints);
   // After initAutocomplete: its own Enter handler, bound first, stops this one
   // when Enter picks a highlighted suggestion. While a search runs, Enter is

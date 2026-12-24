@@ -50,6 +50,17 @@ test('the form icons answer a 44px tap', async ({ page }) => {
   }
 });
 
+test('the stop button takes a 24px tap, and its field\'s cross a 44px one', async ({ page }) => {
+  const add = page.locator('#add-via');
+  const { width } = await add.boundingBox();
+  // Short of its rounded corners.
+  expect(await hitArea(add, width - 8, FLOOR)).toEqual([]);
+  await add.click();
+  expect(await hitArea(page.locator('#clear-via'))).toEqual([]);
+  expect(await hitArea(page.locator('#geo-start'))).toEqual([]);
+  expect(await hitArea(page.locator('#geo-end'))).toEqual([]);
+});
+
 test('the swap button is 44px wide and leaves taps on the fields to them', async ({ page }) => {
   const swap = page.locator('#swap-btn');
   expect(await hitArea(swap, TARGET, FLOOR)).toEqual([]);

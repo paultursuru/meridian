@@ -166,6 +166,33 @@ export function scoreRoute(rt, buildings, trees = [], sun, deciduousLeafFrac = 1
   return { score: totalLen > 0 ? sunLen / totalLen : 0.5, segShade };
 }
 
+// scoreRoute for several routes at one departure time. Routes through a point
+// (via.js) pair a few legs in many ways: each leg is scored once, where scoring
+// the pairs whole made every scrubber tick several times longer. A second leg
+// starts at the average time the point is reached, a few minutes off at most.
+export function routeScorer(routes, buildings, trees, sun, deciduousLeafFrac, forests) {
+  const sunAt = typeof sun === 'function' ? sun : () => sun;
+  const firstLegs = [...new Set(routes.flatMap(rt => (rt.legs ? [rt.legs[0]] : [])))];
+  const reached = firstLegs.reduce((sum, leg) => sum + leg.duration, 0) / firstLegs.length;
+  const known = new Map();
+  const scoreLeg = (leg, delay) => {
+    if (!known.has(leg)) {
+      known.set(leg, scoreRoute(leg, buildings, trees, s => sunAt(s + delay), deciduousLeafFrac, forests));
+    }
+    return known.get(leg);
+  };
+  return (rt) => {
+    if (!rt.legs) return scoreRoute(rt, buildings, trees, sun, deciduousLeafFrac, forests);
+    const [a, b] = rt.legs;
+    const before = scoreLeg(a, 0), after = scoreLeg(b, reached);
+    const offset = a.geometry.coordinates.length - 1;
+    return {
+      score: rt.distance > 0 ? (before.score * a.distance + after.score * b.distance) / rt.distance : 0.5,
+      segShade: [...before.segShade, ...after.segShade.map(({ i, shade }) => ({ i: i + offset, shade }))],
+    };
+  };
+}
+
 // True when both routes sit 90 % or more on the same side (both sunny or both
 // shady) and are less than 3 points apart: the tabs stay, a note says so.
 // Scores are 0..1 and compared at the percentage the panel displays.

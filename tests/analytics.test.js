@@ -8,6 +8,11 @@ describe('coarsenUrl', () => {
     expect(coarsenUrl(SEARCH_URL)).toBe('https://meridian-way.ch/?from=46.519%2C6.568&to=46.537%2C6.585&dt=2026-09-25T08%3A27');
   });
 
+  it('does the same to a stop', () => {
+    expect(coarsenUrl('/?from=46.5186,6.568&to=46.5373,6.5853&via=46.52345,6.61234&viaq=Rue+Probe+3'))
+      .toBe('/?from=46.519%2C6.568&to=46.537%2C6.585&via=46.523%2C6.612');
+  });
+
   it('works on the relative referrer Umami sends for same-origin pages', () => {
     expect(coarsenUrl('/de/?from=46.5186,6.568&fromq=x&to=46.5373,6.5853')).toBe('/de/?from=46.519%2C6.568&to=46.537%2C6.585');
   });

@@ -22,6 +22,10 @@ const noteArrowIcon = arrowIcon.replaceAll('meridianArrowGradient', 'meridianArr
   <button id="form-summary" type="button" aria-expanded="false">
     <span class="summary-route">
       <span id="summary-start" class="summary-place"></span>
+      <span id="summary-stop" hidden>
+        <span class="sr-only"> {t.summary_via} </span>
+        <span id="summary-via" class="summary-place"></span>
+      </span>
       <span class="sr-only"> {t.summary_to} </span>
       <span id="summary-end" class="summary-place"></span>
     </span>
@@ -31,6 +35,8 @@ const noteArrowIcon = arrowIcon.replaceAll('meridianArrowGradient', 'meridianArr
   <div class="route-inputs">
     <PlaceInput lang={lang} role="start" />
     <button id="swap-btn" type="button" title={t.swap_btn_title} aria-label={t.swap_btn_title}><span class="swap-ico">⇅</span></button>
+    <!-- Hidden until a stop is asked for (fields.ts). -->
+    <PlaceInput lang={lang} role="via" />
     <PlaceInput lang={lang} role="end" />
   </div>
   <div class="depart-row">

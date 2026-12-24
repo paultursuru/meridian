@@ -163,7 +163,7 @@ const NEAR_LIMIT = 8;
 // countryCode: lowercase ISO 3166-1 alpha-2 (e.g. 'ch'), or undefined when
 // unknown — used to route Swiss searches to the swissBUILDINGS3D pipeline
 // instead of Overpass (see buildings.js's fetchBuildings).
-// role: optional 'start' | 'end', used only to tag a failure (see above).
+// role: optional 'start' | 'end' | 'via', used only to tag a failure (see above).
 // near: optional { lat, lng } to bias results by proximity, same meaning as in
 // suggest(). Without it the query is resolved cold, as it was before.
 export async function geocode(q, { role, near } = {}) {

@@ -15,7 +15,7 @@ const METRES_PER_MINUTE = 5000 / 60;
 const DURATION_TOLERANCE = 0.25;
 const MIN_TOLERANCE_MIN = 2;
 // Above this share of streets walked twice, it is more a there-and-back.
-const MAX_RETRACED = 0.25;
+export const MAX_RETRACED = 0.25;
 
 const SAME_LOOP_OVERLAP = 0.9;
 

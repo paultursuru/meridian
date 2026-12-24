@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { scoreRoute, rankRoutes, routesAlike } from '../src/lib/shadow.js';
+import { scoreRoute, routeScorer, rankRoutes, routesAlike } from '../src/lib/shadow.js';
 
 // --- Test geometry helpers --------------------------------------------------
 
@@ -230,5 +230,43 @@ describe('routesAlike', () => {
     expect(routesAlike(0.99, 0.95)).toBe(false);
     expect(routesAlike(0.5, 0.5)).toBe(false);
     expect(routesAlike(0.95, 0.05)).toBe(false);
+  });
+});
+
+describe('routeScorer', () => {
+  const leg = (a, b, distance, duration = 600) => ({ ...route(a, b), distance, duration });
+  const pair = (a, b) => ({
+    geometry: { coordinates: [...a.geometry.coordinates, ...b.geometry.coordinates.slice(1)] },
+    distance: a.distance + b.distance,
+    duration: a.duration + b.duration,
+    legs: [a, b],
+  });
+  const west = leg([CLNG - 0.004, CLAT], [CLNG - 0.002, CLAT], 150);
+  const east = leg([CLNG - 0.002, CLAT], [CLNG + 0.002, CLAT], 300);
+
+  it('scores a plain route as scoreRoute does', () => {
+    const b = [squareBuilding(CLAT, CLNG, 50, 20)];
+    expect(routeScorer([east], b, [], SUN)(east)).toEqual(scoreRoute(east, b, [], SUN));
+  });
+
+  it('weighs each leg by its length and numbers the segments along the pair', () => {
+    const rt = pair(west, east);
+    const b = [squareBuilding(CLAT, CLNG, 200, 20)];
+    const { score, segShade } = routeScorer([rt], b, [], SUN)(rt);
+    const [w, e] = rt.legs.map(l => scoreRoute(l, b, [], SUN));
+    expect(e.score).toBeLessThan(w.score);
+    expect(score).toBeCloseTo((w.score * 150 + e.score * 300) / 450, 10);
+    expect(segShade).toEqual([{ i: 0, shade: w.segShade[0].shade }, { i: 1, shade: e.segShade[0].shade }]);
+  });
+
+  it('meets the later sun on the second leg, and scores a shared leg once', () => {
+    const slow = leg([CLNG - 0.004, CLAT], [CLNG - 0.002, CLAT], 150, 1000);
+    const routes = [pair(west, east), pair(slow, east)];
+    const asked = [];
+    const score = routeScorer(routes, [], [], (s) => { asked.push(s); return SUN; });
+    routes.forEach(score);
+    // Three legs, one segment each. The last starts at 800 s, between the two.
+    expect(asked).toHaveLength(3);
+    [300, 800 + 300, 500].forEach((s, i) => expect(asked[i]).toBeCloseTo(s, -2));
   });
 });
