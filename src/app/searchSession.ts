@@ -2,7 +2,7 @@ import { getSun, getSunTimes, makeSunSampler, isGrazingSun, GRAZING_SUN_DEG, isE
 import { heightNote, type fetchBuildings } from '../lib/buildings.js';
 import type { fetchVegetation } from '../lib/trees.js';
 import type { buildRoutes } from '../lib/routing.js';
-import { scoreRoute, rankRoutes } from '../lib/shadow.js';
+import { routeScorer, rankRoutes } from '../lib/shadow.js';
 import { departureInstants, quarterHours, scoreDepartures, pickDeparture } from '../lib/bestDeparture.js';
 import { deciduousLeafFrac } from '../lib/season.js';
 import { dateValueInZone, formatTimeInZone, minutesInZone } from '../lib/timezone.js';
@@ -137,6 +137,9 @@ export function createSearchSession(ctx: SearchContext) {
     today: dateValueInZone(new Date(), destTz),
   });
 
+  const scorerAt = (atDate: Date) =>
+    routeScorer(routes, buildings, trees, makeSunSampler(atDate, midLat, midLng), leafFrac, forests);
+
   // Re-scores the fetched routes for one instant and redraws. Only the sun
   // moves, so this is cheap enough for every scrubber tick. Only the first
   // render frames the route: later ones keep the user's zoom and pan.
@@ -154,9 +157,9 @@ export function createSearchSession(ctx: SearchContext) {
 
     // The sun moves ~11° over a 45-min walk: each segment is scored at its
     // estimated arrival time.
-    const sunSampler = makeSunSampler(atDate, midLat, midLng);
+    const scoreOf = scorerAt(atDate);
     routes.forEach(rt => {
-      const { score, segShade } = scoreRoute(rt, buildings, trees, sunSampler, leafFrac, forests);
+      const { score, segShade } = scoreOf(rt);
       rt.sunScore = score;
       rt.segShade = segShade;
     });
@@ -304,9 +307,9 @@ export function createSearchSession(ctx: SearchContext) {
     if (night || buildingsStatus === 'failed') return;
     const from = tDate.getTime();
     const score = (instants: number[]) => {
-      const samplers = new Map(instants.map(t => [t, makeSunSampler(new Date(t), midLat, midLng)]));
+      const scorers = new Map(instants.map(t => [t, scorerAt(new Date(t))]));
       return scoreDepartures(routes, instants, {
-        scoreAt: (rt: (typeof routes)[number], t: number) => scoreRoute(rt, buildings, trees, samplers.get(t)!, leafFrac, forests).score,
+        scoreAt: (rt: (typeof routes)[number], t: number) => scorers.get(t)!(rt).score,
         // A task, not a microtask: taps and drags get in between.
         pause: () => new Promise(resolve => setTimeout(resolve)),
         stale,
