@@ -57,6 +57,8 @@ export type SearchContext = {
   shade: ShadeData | null;
   // The route a shared link opens on. Null lets the weather pick.
   route: 'sunny' | 'shady' | null;
+  // Minutes asked for, when the walk comes back to its start.
+  loop: number | null;
   // A newer search, or Back, has made this one stale.
   stale: () => boolean;
 };
@@ -65,7 +67,7 @@ export type SearchContext = {
 // Buildings are fixed for the search; weather and vegetation land later, and
 // the scrubber moves the instant.
 export function createSearchSession(ctx: SearchContext) {
-  const { startC, endC, startQ, endQ, demo, searchStart, midLat, midLng, destTz, tDate, sun, night, switzerland, routes, shade, route, stale } = ctx;
+  const { startC, endC, startQ, endQ, demo, searchStart, midLat, midLng, destTz, tDate, sun, night, switzerland, routes, shade, route, loop, stale } = ctx;
 
   const sunTimes = getSunTimes(tDate, midLat, midLng);
   // Fixed per search (the scrubber stays in the day). Gates the marker.
@@ -76,6 +78,7 @@ export function createSearchSession(ctx: SearchContext) {
   const buildingsSource = shade?.source ?? (switzerland ? 'swisstopo' : 'osm');
   const buildingsCause = shade?.cause;
   const leafFrac = night ? 1 : deciduousLeafFrac(tDate, midLat);
+  const nightNote = tr(loop ? 'loop_night_note' : 'night_note');
   let trees: VegetationResult['trees'] = [];
   let forests: VegetationResult['forests'] = [];
   let vegStatus: VegetationResult['status'] = 'ok';
@@ -121,13 +124,14 @@ export function createSearchSession(ctx: SearchContext) {
     date: dateValueInZone(atDate, destTz),
     time: formatTimeInZone(atDate, destTz),
     route: activeRoute(),
+    loop,
     // Kept through scrubs, so a reload or a shared demo opens as the demo.
     onboarding: demo,
   });
 
   const summarize = (atDate: Date) => updateFormSummary({
     start: startQ,
-    end: endQ,
+    end: loop ? tr('loop_summary', { min: String(loop) }) : endQ,
     date: dateValueInZone(atDate, destTz),
     time: formatTimeInZone(atDate, destTz),
     today: dateValueInZone(new Date(), destTz),
@@ -167,6 +171,7 @@ export function createSearchSession(ctx: SearchContext) {
   }
 
   function showFirst() {
+    el('night-note-text').textContent = nightNote;
     clearDepartAdvice();
     clearSunRibbon();
     updateHeightNote();
@@ -224,7 +229,7 @@ export function createSearchSession(ctx: SearchContext) {
     const { sunny, shady } = ranked;
     const sunPct = Math.round(sunny.sunScore * 100);
     if (night) {
-      announce(`${tr('night_note')} ${fmtDur(sunny.duration)}.`);
+      announce(`${nightNote} ${fmtDur(sunny.duration)}.`);
     } else if (single) {
       announce(`${tr('single_route_note')} ${tr('label_sun')} ${sunPct}\u00a0%, ${fmtDur(sunny.duration)}.`);
     } else {
@@ -346,6 +351,7 @@ export function createSearchSession(ctx: SearchContext) {
       ms: msToFirstRender,
       night, single,
       delta,
+      ...(loop ? { loop } : {}),
       ...(vegUpstream ? { upstream: vegUpstream } : {}),
       // A blocked network, an HTTP status or our deadline: only on failure.
       ...(buildingsCause ? { cause: buildingsCause } : {}),

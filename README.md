@@ -78,6 +78,7 @@ meridian/
 │   │   ├── preselect.js      # sunny/shady tab preselection (temperature or season heuristic)
 │   │   ├── pwa.js            # install-prompt banner, standalone-mode detection, service worker registration
 │   │   ├── routing.js        # ORS proxy fetch, alternative routes, dedup by geometry overlap
+│   │   ├── loops.js          # Loops back to the start, near a given duration
 │   │   ├── season.js         # leaf-coverage fraction by date (deciduous vs evergreen)
 │   │   ├── shadow.js         # per-segment shadow scoring (sun-ray vs polygon)
 │   │   ├── share.js          # shareable-URL serialization (from/to/date/time query params)

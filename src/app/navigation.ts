@@ -39,7 +39,7 @@ export async function restoreFromUrl(): Promise<boolean> {
   field('start').setPlace({ ...shared.start, countryCode: startCC });
   field('end').setPlace({ ...shared.end, countryCode: endCC });
   if (shared.onboarding) track('onboarding', { via: 'link' });
-  handleSearch({ onboarding: shared.onboarding, route: shared.route });
+  handleSearch({ onboarding: shared.onboarding, route: shared.route, loop: shared.loop });
   return true;
 }
 
@@ -62,6 +62,7 @@ export function resetSearch() {
   state.shown = null;
   // Out of the demo too: its note and date go, the button comes back.
   state.onboarding = false;
+  state.loop = null;
   hideAppDescription();
   showOnboardingNote(false);
   closeDepartPopover();
