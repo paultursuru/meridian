@@ -2,7 +2,8 @@ import { getSun, getSunTimes, makeSunSampler, isGrazingSun, GRAZING_SUN_DEG, isE
 import { heightNote, type fetchBuildings } from '../lib/buildings.js';
 import type { fetchVegetation } from '../lib/trees.js';
 import type { buildRoutes } from '../lib/routing.js';
-import { routeScorer, rankRoutes } from '../lib/shadow.js';
+import { routeScorer, rankRoutes, scoreRoute, shadeAt } from '../lib/shadow.js';
+import { STAY_S, fairestSpot, pickMeetings, type meetingSpots } from '../lib/meeting.js';
 import { departureInstants, quarterHours, scoreDepartures, pickDeparture } from '../lib/bestDeparture.js';
 import { deciduousLeafFrac } from '../lib/season.js';
 import { dateValueInZone, formatTimeInZone, minutesInZone } from '../lib/timezone.js';
@@ -11,13 +12,13 @@ import { preselectTab } from '../lib/preselect.js';
 import { showResults, showQualityNote, showScrubber, hideScrubber, reshowScrubber, setScrubberLabel, announce } from '../lib/ui.js';
 import { buildShareQuery } from '../lib/share.js';
 import { notifySearchSucceeded } from '../lib/pwa.js';
-import { fmtHm, fmtDur } from '../lib/helpers.js';
+import { fmtHm, fmtDur, placeShortName } from '../lib/helpers.js';
 import { tr } from '../lib/i18n.js';
 import { track } from '../lib/analytics.js';
 import { map, selectRoute, reselectActiveRoute, activeRoute } from './mapApi';
 import { el, input } from './dom';
 import { state, urlHasSearch } from './state';
-import { restoreStop } from './fields';
+import { restoreStop, setMeet } from './fields';
 import { updateSunInfo, updateMapWeather } from './sunInfo';
 import { syncHourBadges } from './hourBadges';
 import { setDepartAdvice, clearDepartAdvice } from './departAdvice';
@@ -39,6 +40,8 @@ type HourlyWeather = Awaited<ReturnType<typeof fetchWeather>>;
 // cause: why a 'failed' fetch came back empty (failReason, or 'too_long').
 export type ShadeData = Pick<BuildingsResult, 'buildings' | 'status' | 'source'> & { cause?: string };
 
+type Spot = ReturnType<typeof meetingSpots>[number];
+
 export type SearchContext = {
   startC: { lat: number; lng: number; countryCode?: string };
   endC: { lat: number; lng: number; countryCode?: string };
@@ -57,6 +60,9 @@ export type SearchContext = {
   night: boolean;
   switzerland: boolean;
   routes: Awaited<ReturnType<typeof buildRoutes>>;
+  // Two people leaving from the two ends: where each route lets them meet.
+  // Null for a walk.
+  spots: Map<Awaited<ReturnType<typeof buildRoutes>>[number], Spot[]> | null;
   // Null at night, which fetches no buildings.
   shade: ShadeData | null;
   // The route a shared link opens on. Null lets the weather pick.
@@ -71,18 +77,19 @@ export type SearchContext = {
 // Buildings are fixed for the search; weather and vegetation land later, and
 // the scrubber moves the instant.
 export function createSearchSession(ctx: SearchContext) {
-  const { startC, endC, viaC, startQ, endQ, viaQ, demo, searchStart, midLat, midLng, destTz, tDate, sun, night, switzerland, routes, shade, route, loop, stale } = ctx;
+  const { startC, endC, viaC, startQ, endQ, viaQ, demo, searchStart, midLat, midLng, destTz, tDate, sun, night, switzerland, routes, spots, shade, route, loop, stale } = ctx;
 
   const sunTimes = getSunTimes(tDate, midLat, midLng);
   // Fixed per search (the scrubber stays in the day). Gates the marker.
   const eclipseDay = switzerland && dateValueInZone(tDate, destTz) === ECLIPSE_2026.date;
-  const single = night || routes.length === 1;
+  // A single route still has a sunny and a shady spot to meet at.
+  const single = night || (!spots && routes.length === 1);
   const buildings = shade?.buildings ?? [];
   const buildingsStatus = shade?.status ?? 'ok';
   const buildingsSource = shade?.source ?? (switzerland ? 'swisstopo' : 'osm');
   const buildingsCause = shade?.cause;
   const leafFrac = night ? 1 : deciduousLeafFrac(tDate, midLat);
-  const nightNote = tr(loop ? 'loop_night_note' : 'night_note');
+  const nightNote = tr(spots ? 'meet_night_note' : loop ? 'loop_night_note' : 'night_note');
   let trees: VegetationResult['trees'] = [];
   let forests: VegetationResult['forests'] = [];
   let vegStatus: VegetationResult['status'] = 'ok';
@@ -95,7 +102,7 @@ export function createSearchSession(ctx: SearchContext) {
   // Sunny minus shady score, set by renderAt.
   let delta = 0;
   // The routes as last ranked by renderAt.
-  let ranked: ReturnType<typeof rankRoutes> | null = null;
+  let ranked: ReturnType<typeof rankRoutes> | ReturnType<typeof rankMeetings> | null = null;
   let currentInstant = tDate;
   let msToFirstRender = 0;
   // The scrubber comes with the weather, and not at night.
@@ -131,6 +138,7 @@ export function createSearchSession(ctx: SearchContext) {
     time: formatTimeInZone(atDate, destTz),
     route: activeRoute(),
     loop,
+    meet: !!spots,
     // Kept through scrubs, so a reload or a shared demo opens as the demo.
     onboarding: demo,
   });
@@ -138,6 +146,7 @@ export function createSearchSession(ctx: SearchContext) {
   const summarize = (atDate: Date) => updateFormSummary({
     start: startQ,
     via: viaQ,
+    meet: !!spots,
     end: loop ? tr('loop_summary', { min: String(loop) }) : endQ,
     date: dateValueInZone(atDate, destTz),
     time: formatTimeInZone(atDate, destTz),
@@ -146,6 +155,44 @@ export function createSearchSession(ctx: SearchContext) {
 
   const scorerAt = (atDate: Date) =>
     routeScorer(routes, buildings, trees, makeSunSampler(atDate, midLat, midLng), leafFrac, forests);
+
+  const meetingsAt = (atDate: Date) => {
+    const sunAt = makeSunSampler(atDate, midLat, midLng);
+    return pickMeetings(routes, (rt: (typeof routes)[number]) => spots!.get(rt)!,
+      (lat: number, lng: number, s: number) => shadeAt(lat, lng, sunAt(s), buildings, trees, leafFrac, forests));
+  };
+
+  // What rankRoutes gives for a walk. The score is the spot's, over the start
+  // of the time spent there. The line keeps the shade of the walks, the second
+  // person's going the other way.
+  function rankMeetings(atDate: Date) {
+    const sunAt = makeSunSampler(atDate, midLat, midLng);
+    const view = (rt: (typeof routes)[number], spot: Spot, sunScore: number) => {
+      const both = (s: number) => sunAt(Math.min(s, rt.duration - s));
+      return { ...rt, sunScore, spot, segShade: scoreRoute(rt, buildings, trees, both, leafFrac, forests).segShade };
+    };
+    if (night) {
+      const rt = routes.reduce((a, b) => (b.distance < a.distance ? b : a));
+      const only = view(rt, fairestSpot(spots!.get(rt)!), 0);
+      return { sunny: only, shady: only, delta: 0 };
+    }
+    const { sunny, shady } = meetingsAt(atDate);
+    return {
+      sunny: view(sunny.rt, sunny, sunny.sun),
+      shady: view(shady.rt, shady, shady.sun),
+      delta: Math.round((sunny.sun - shady.sun) * 100),
+    };
+  }
+
+  // By name, not "you" and "them": a shared link is read by the other person.
+  const meetTimes = ({ fromStart, fromEnd }: Spot) => {
+    const name = (q: string) => { const n = placeShortName(q); return n.length > 20 ? `${n.slice(0, 19)}…` : n; };
+    const min = (s: number) => String(Math.round(s / 60));
+    // A narrow screen breaks the line between the two, never inside one.
+    return tr('meet_times', { a: min(fromStart), from: name(startQ), b: min(fromEnd), to: name(endQ) })
+      .split(' · ').map(half => half.replaceAll(' ', '\u00a0')).join(' · ');
+  };
+  const spotOf = (rt: object) => ('spot' in rt ? rt.spot as Spot : null);
 
   // Re-scores the fetched routes for one instant and redraws. Only the sun
   // moves, so this is cheap enough for every scrubber tick. Only the first
@@ -164,17 +211,25 @@ export function createSearchSession(ctx: SearchContext) {
 
     // The sun moves ~11° over a 45-min walk: each segment is scored at its
     // estimated arrival time.
-    const scoreOf = scorerAt(atDate);
-    routes.forEach(rt => {
-      const { score, segShade } = scoreOf(rt);
-      rt.sunScore = score;
-      rt.segShade = segShade;
-    });
-    ranked = rankRoutes(routes, night);
+    if (spots) {
+      ranked = rankMeetings(atDate);
+    } else {
+      const scoreOf = scorerAt(atDate);
+      routes.forEach(rt => {
+        const { score, segShade } = scoreOf(rt);
+        rt.sunScore = score;
+        rt.segShade = segShade;
+      });
+      ranked = rankRoutes(routes, night);
+    }
     delta = ranked.delta;
 
     map.displayRoutes(startC, endC, ranked.sunny, single ? null : ranked.shady, { fit, via: viaC });
     showResults(ranked.sunny, ranked.shady, single, night, heightState === 'failed');
+    for (const [id, rt] of [['sunny-delta', ranked.sunny], ['shady-delta', ranked.shady]] as const) {
+      const spot = spotOf(rt);
+      if (spot) el(id).textContent = meetTimes(spot);
+    }
 
     // The URL always holds the instant on screen, scrubbed or not.
     history.replaceState(null, '', shareUrl(atDate));
@@ -237,15 +292,16 @@ export function createSearchSession(ctx: SearchContext) {
   function announceResult() {
     if (!ranked) return;
     const { sunny, shady } = ranked;
+    const howLong = (rt: typeof sunny) => { const spot = spotOf(rt); return spot ? meetTimes(spot) : fmtDur(rt.duration); };
     const sunPct = Math.round(sunny.sunScore * 100);
     if (night) {
-      announce(`${nightNote} ${fmtDur(sunny.duration)}.`);
+      announce(`${nightNote} ${howLong(sunny)}.`);
     } else if (single) {
       announce(`${tr('single_route_note')} ${tr('label_sun')} ${sunPct}\u00a0%, ${fmtDur(sunny.duration)}.`);
     } else {
       const shadePct = 100 - Math.round(shady.sunScore * 100);
-      announce(`${tr('tab_sunny')}, ${tr('label_sun')} ${sunPct}\u00a0%, ${fmtDur(sunny.duration)}. `
-        + `${tr('tab_shady')}, ${tr('label_shade')} ${shadePct}\u00a0%, ${fmtDur(shady.duration)}.`);
+      announce(`${tr('tab_sunny')}, ${tr('label_sun')} ${sunPct}\u00a0%, ${howLong(sunny)}. `
+        + `${tr('tab_shady')}, ${tr('label_shade')} ${shadePct}\u00a0%, ${howLong(shady)}.`);
     }
   }
 
@@ -293,6 +349,7 @@ export function createSearchSession(ctx: SearchContext) {
     showOnboardingNote(demo);
     el('results').classList.add('on');
     if (scrubberShown) reshowScrubber();
+    setMeet(!!spots);
     restoreStop(via);
     input('inp-date').value = dateValueInZone(currentInstant, destTz);
     input('inp-time').value = formatTimeInZone(currentInstant, destTz);
@@ -314,13 +371,25 @@ export function createSearchSession(ctx: SearchContext) {
     // Without buildings, everything would look sunny.
     if (night || buildingsStatus === 'failed') return;
     const from = tDate.getTime();
+    // A task, not a microtask: taps and drags get in between.
+    const options = { pause: () => new Promise(resolve => setTimeout(resolve)), stale };
     const score = (instants: number[]) => {
+      if (spots) {
+        // The two spots of each instant stand for the routes: what counts is
+        // the time spent there.
+        const known = new Map<number, ReturnType<typeof meetingsAt>>();
+        return scoreDepartures([{ goal: 'sunny', duration: STAY_S }, { goal: 'shady', duration: STAY_S }], instants, {
+          scoreAt: ({ goal }: { goal: 'sunny' | 'shady' }, t: number) => {
+            if (!known.has(t)) known.set(t, meetingsAt(new Date(t)));
+            return known.get(t)![goal].sun;
+          },
+          ...options,
+        });
+      }
       const scorers = new Map(instants.map(t => [t, scorerAt(new Date(t))]));
       return scoreDepartures(routes, instants, {
         scoreAt: (rt: (typeof routes)[number], t: number) => scorers.get(t)!(rt).score,
-        // A task, not a microtask: taps and drags get in between.
-        pause: () => new Promise(resolve => setTimeout(resolve)),
-        stale,
+        ...options,
       });
     };
     const ahead = await score(departureInstants(from, sunTimes.sunset.getTime()));
@@ -364,6 +433,7 @@ export function createSearchSession(ctx: SearchContext) {
       delta,
       ...(loop ? { loop } : {}),
       ...(viaC ? { via: true } : {}),
+      ...(spots ? { meet: true } : {}),
       ...(vegUpstream ? { upstream: vegUpstream } : {}),
       // A blocked network, an HTTP status or our deadline: only on failure.
       ...(buildingsCause ? { cause: buildingsCause } : {}),

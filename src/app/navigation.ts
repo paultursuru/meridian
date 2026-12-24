@@ -8,7 +8,7 @@ import { track } from '../lib/analytics.js';
 import { map, mapLoaded } from './mapApi';
 import { el, input, button } from './dom';
 import { state, urlHasSearch } from './state';
-import { field, applyPlace, resetFields, fieldStates, restoreFields } from './fields';
+import { field, applyPlace, clearField, resetFields, fieldStates, restoreFields, setMeet } from './fields';
 import { setDepartureNow, closeDepartPopover } from './departure';
 import { hideAppDescription, showOnboardingNote, hideOnboardingButton, type DemoEntry } from './intro';
 import { resetSunInfo } from './sunInfo';
@@ -27,6 +27,7 @@ export async function restoreFromUrl(): Promise<boolean> {
   if (shared.start) applyPlace('start', shared.start);
   if (shared.end)   applyPlace('end', shared.end);
   if (shared.via)   applyPlace('via', shared.via);
+  setMeet(shared.meet && !shared.via);
   if (!shared.start || !shared.end) return false;
   // Links carry no country: resolve it so a Swiss link uses swisstopo.
   state.restoring = true;
@@ -47,6 +48,7 @@ export async function restoreFromUrl(): Promise<boolean> {
 // no reverse geocode.
 export function startOnboarding(via: DemoEntry = 'button') {
   track('onboarding', { via });
+  setMeet(false);
   input('inp-date').value = ONBOARDING.date;
   input('inp-time').value = ONBOARDING.time;
   applyPlace('start', { ...ONBOARDING.start, label: tr('onboarding_from') }, { pan: false });
@@ -63,6 +65,7 @@ export function resetSearch() {
   // Out of the demo too: its note and date go, the button comes back.
   state.onboarding = false;
   state.loop = null;
+  setMeet(false);
   hideAppDescription();
   showOnboardingNote(false);
   closeDepartPopover();
@@ -111,12 +114,31 @@ export function leaveSearch({ keepOther }: { keepOther: boolean }) {
     ? { fields: fieldStates(), date: input('inp-date').value, time: input('inp-time').value }
     : null;
   const resolved = state.searchEnds;
+  const { meet } = state;
   resetSearch();
+  setMeet(meet);
   dropSearchEntry();
   if (!kept) return;
   restoreFields(kept.fields, resolved);
   input('inp-date').value = kept.date;
   input('inp-time').value = kept.time;
+}
+
+// "Meet halfway" in the header's menu: the trip on screen becomes one between
+// two people. Without two places yet, the form asks for them.
+export function startMeeting() {
+  leaveOnboarding();
+  track('meet');
+  // A loop's end repeats its start: the other person's place is still to give.
+  if (state.loop || (input('inp-start').value && input('inp-start').value === input('inp-end').value)) {
+    leaveSearch({ keepOther: true });
+    state.loop = null;
+    clearField('end');
+  }
+  setMeet(true);
+  const empty = (['inp-start', 'inp-end'] as const).find(id => !input(id).value.trim());
+  if (empty) input(empty).focus();
+  else handleSearch();
 }
 
 // Back peels one layer per press: the about panel, then the search. The

@@ -3,7 +3,7 @@ import { el } from './dom';
 // A menu in the header: a disclosure that a second click, Escape, a click
 // elsewhere or Tab out of it closes. `name` prefixes the three ids. Returns
 // what closes it.
-export function initHeaderMenu(name: 'lang' | 'loop') {
+export function initHeaderMenu(name: 'lang' | 'actions') {
   const picker = el(`${name}-picker`);
   const btn = el(`${name}-btn`);
   const menu = el(`${name}-menu`);

@@ -2,7 +2,8 @@
 // wall-clock datetime at destination) into query params, and parse them back.
 // Params: from=lat,lng · to=lat,lng · via=lat,lng: a stop on the way ·
 // fromq/toq/viaq=display labels · dt=YYYY-MM-DDTHH:MM
-// · r=sunny|shady: the route on screen · loop=minutes: a walk back to `from` · onboarding=1 when the search is the
+// · r=sunny|shady: the route on screen · loop=minutes: a walk back to `from` · meet=1: two people meeting
+// halfway between `from` and `to` · onboarding=1 when the search is the
 // demo the "what do I do?" button opens
 
 const fmt = (n) => n.toFixed(5); // ~1 m precision
@@ -27,7 +28,7 @@ function parseLoop(s) {
   return Number.isInteger(minutes) && minutes >= 5 && minutes <= 60 ? minutes : null;
 }
 
-export function buildShareQuery({ start, end, via = /** @type {{ lat: number, lng: number, label?: string } | null} */ (null), date, time, route = /** @type {string | null} */ (null), loop = /** @type {number | null} */ (null), onboarding = false }) {
+export function buildShareQuery({ start, end, via = /** @type {{ lat: number, lng: number, label?: string } | null} */ (null), date, time, route = /** @type {string | null} */ (null), loop = /** @type {number | null} */ (null), meet = false, onboarding = false }) {
   const p = new URLSearchParams();
   p.set('from', `${fmt(start.lat)},${fmt(start.lng)}`);
   if (start.label) p.set('fromq', start.label);
@@ -40,6 +41,7 @@ export function buildShareQuery({ start, end, via = /** @type {{ lat: number, ln
   if (date) p.set('dt', time ? `${date}T${time}` : date);
   if (ROUTES.has(route)) p.set('r', route);
   if (loop) p.set('loop', String(loop));
+  if (meet) p.set('meet', '1');
   if (onboarding) p.set('onboarding', '1');
   return p.toString();
 }
@@ -51,7 +53,7 @@ export function withRoute(search, route) {
   return p.toString();
 }
 
-// Returns { start, end, via, date, time, route, loop, onboarding } — start/end/via are
+// Returns { start, end, via, date, time, route, loop, meet, onboarding } — start/end/via are
 // {lat, lng, label} or null when absent/invalid; a missing label falls back to
 // "lat, lng" so the input still shows something meaningful. route is null
 // unless r names one.
@@ -66,5 +68,5 @@ export function parseShareQuery(search) {
   const m = (p.get('dt') || '').match(/^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?$/);
   const r = p.get('r');
   const route = /** @type {'sunny' | 'shady' | null} */ (r && ROUTES.has(r) ? r : null);
-  return { start, end, via, date: m ? m[1] : null, time: m?.[2] ?? null, route, loop: parseLoop(p.get('loop')), onboarding: p.get('onboarding') === '1' };
+  return { start, end, via, date: m ? m[1] : null, time: m?.[2] ?? null, route, loop: parseLoop(p.get('loop')), meet: p.get('meet') === '1', onboarding: p.get('onboarding') === '1' };
 }

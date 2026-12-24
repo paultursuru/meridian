@@ -91,7 +91,7 @@ function calcElevFromCoords(coords) {
 // (Naismith-style, conservative, strong walkers feel little of it). Only the
 // uphill counts. ORS's own duration is direction-blind, so this adds
 // something genuinely missing instead of double-counting a slope term.
-function climbSeconds(elevation) {
+export function climbSeconds(elevation) {
   if (!elevation || !elevation.up) return 0;
   return (elevation.up / 100) * 4 * 60;
 }

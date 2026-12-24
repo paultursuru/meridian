@@ -47,22 +47,30 @@ async function startLoop(minutes: number, onSearch: (loop: number) => void) {
   onSearch(minutes);
 }
 
-// onStart runs before anything else: it takes the app out of the demo.
-export function initLoopMenu({ onSearch, onStart }: { onSearch: (loop: number) => void; onStart: () => void }) {
-  const close = initHeaderMenu('loop');
+// The header's menu: a stroll from here, or meeting someone halfway.
+// onLoopStart runs before a stroll: it takes the app out of the demo.
+export function initActionsMenu(
+  { onLoopStart, onLoop, onMeet }: { onLoopStart: () => void; onLoop: (loop: number) => void; onMeet: () => void },
+) {
+  const close = initHeaderMenu('actions');
+  button('meet-btn').addEventListener('click', () => {
+    close();
+    button('actions-btn').focus();
+    onMeet();
+  });
   let locating = false;
-  el('loop-menu').addEventListener('click', async (e) => {
+  el('loop-options').addEventListener('click', async (e) => {
     const choice = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-minutes]');
     if (!choice) return;
     close();
-    button('loop-btn').focus();
+    button('actions-btn').focus();
     if (locating) return;
     locating = true;
     const minutes = Number(choice.dataset.minutes);
     track('loop', { minutes });
-    onStart();
+    onLoopStart();
     setDepartureNow();
-    try { await startLoop(minutes, onSearch); }
+    try { await startLoop(minutes, onLoop); }
     finally { locating = false; }
   });
 }

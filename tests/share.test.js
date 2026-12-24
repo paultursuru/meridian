@@ -60,7 +60,7 @@ describe('parseShareQuery', () => {
   });
 
   it('returns nulls for missing or malformed params', () => {
-    expect(parseShareQuery('')).toEqual({ start: null, end: null, via: null, date: null, time: null, route: null, loop: null, onboarding: false });
+    expect(parseShareQuery('')).toEqual({ start: null, end: null, via: null, date: null, time: null, route: null, loop: null, meet: false, onboarding: false });
     expect(parseShareQuery('?from=abc,def&to=1,2,3').start).toBeNull();
     expect(parseShareQuery('?from=46.5&to=47,7').start).toBeNull();
     expect(parseShareQuery('?from=46.5,6.6&dt=oops').date).toBeNull();

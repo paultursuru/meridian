@@ -14,9 +14,9 @@ import { initShareButton } from './shareButton';
 import { initFormSummary } from './formSummary';
 import { initAboutDrawer } from './aboutDrawer';
 import { initHeaderMenu } from './headerMenu';
-import { initLoopMenu } from './loopMenu';
+import { initActionsMenu } from './actionsMenu';
 import { initSearch, handleSearch } from './search';
-import { initNavigation, restoreFromUrl, startOnboarding, leaveOnboarding, leaveSearch } from './navigation';
+import { initNavigation, restoreFromUrl, startOnboarding, startMeeting, leaveOnboarding, leaveSearch } from './navigation';
 
 // Auto page views are off on the tag (see analytics.js): this one is ours.
 trackPageview();
@@ -66,7 +66,7 @@ initFormSummary();
 initLocateMe();
 initAboutDrawer();
 initHeaderMenu('lang');
-initLoopMenu({ onStart: leaveOnboarding, onSearch: loop => handleSearch({ loop }) });
+initActionsMenu({ onLoopStart: leaveOnboarding, onLoop: loop => handleSearch({ loop }), onMeet: startMeeting });
 initNavigation();
 
 // A link with a search is about to show results: no demo button over them,

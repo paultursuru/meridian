@@ -1,6 +1,6 @@
 import { test, expect, transitionsDone } from './fixtures';
 
-// "Faire un tour" in the header: a walk from the user's position back to it.
+// "Faire un tour" in the header's menu: a walk from the user's position back to it.
 
 const HERE = { latitude: 46.5167, longitude: 6.6291 };
 const LNG = HERE.longitude, LAT = HERE.latitude;
@@ -27,8 +27,8 @@ async function mockRoutes(page) {
 }
 
 const takeLoop = async (page, minutes) => {
-  await page.click('#loop-btn');
-  await page.click(`#loop-menu [data-minutes="${minutes}"]`);
+  await page.click('#actions-btn');
+  await page.click(`#loop-options [data-minutes="${minutes}"]`);
 };
 const loaded = page => expect(page.locator('#time-scrubber')).toHaveClass(/on/, { timeout: 20_000 });
 const isLoop = body => !!body.options?.round_trip;
@@ -50,7 +50,7 @@ test.describe('with the position allowed', () => {
     expect(bodies).toHaveLength(5);
     expect(bodies.every(isLoop)).toBe(true);
     expect(bodies[0].coordinates).toEqual([[LNG, LAT]]);
-    await expect(page.locator('#loop-menu')).toBeHidden();
+    await expect(page.locator('#actions-menu')).toBeHidden();
     await expect(page.locator('#summary-end')).toHaveText('Un tour de 20 min');
     await expect(page).toHaveURL(/[?&]loop=20/);
     // It ends on its start pin.
@@ -159,15 +159,15 @@ test('at night, the note speaks of a loop, not of the shortest route', async ({ 
 
 test('the menu opens over the form, and Escape closes it', async ({ page }) => {
   await page.goto('/');
-  const btn = page.locator('#loop-btn');
-  await expect(btn).toHaveAccessibleName('Faire un tour');
+  const btn = page.locator('#actions-btn');
+  await expect(btn).toHaveAccessibleName('Menu');
   await btn.click();
-  const options = page.locator('#loop-menu button');
+  const options = page.locator('#loop-options button');
   await expect(options).toHaveText(['10 min, retour ici', '20 min, retour ici', '30 min, retour ici']);
   // Really on top: Playwright's click would fail on a covered button.
   await options.last().click({ trial: true });
   await page.keyboard.press('Escape');
-  await expect(page.locator('#loop-menu')).toBeHidden();
+  await expect(page.locator('#actions-menu')).toBeHidden();
   await expect(btn).toBeFocused();
 });
 
@@ -177,7 +177,7 @@ for (const lang of ['', 'de/', 'it/', 'rm/', 'en/']) {
       await page.setViewportSize({ width, height: 640 });
       await page.goto(`/${lang}`);
       const { gap, overflow } = await page.evaluate(() => ({
-        gap: document.getElementById('loop-btn').getBoundingClientRect().left
+        gap: document.getElementById('lang-btn').getBoundingClientRect().left
           - document.querySelector('#header-logo a').getBoundingClientRect().right,
         overflow: document.documentElement.scrollWidth - innerWidth,
       }));

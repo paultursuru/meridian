@@ -15,6 +15,7 @@ const clearTitle = role === 'via' ? t.via_remove : t.clear_btn_title;
 ---
 <div class="input-wrap" id={`wrap-${role}`} hidden={role === 'via'}>
   {role === 'end' && <button id="add-via" type="button" title={t.via_add_title} aria-label={t.via_add_title}>{t.via_add}</button>}
+  {role === 'end' && <button id="meet-off" type="button" title={t.meet_leave}>{t.meet_chip}<span class="sr-only"> : {t.meet_leave}</span> <span aria-hidden="true">✕</span></button>}
   <label for={`inp-${role}`}><span class="input-label">{label}</span></label>
   <input type="text" id={`inp-${role}`} placeholder={placeholder} />
   <button class="clear-btn" id={`clear-${role}`} type="button" title={clearTitle} aria-label={clearTitle}>✕</button>

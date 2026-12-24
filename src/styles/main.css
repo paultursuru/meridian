@@ -309,6 +309,7 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
 #summary-start::before { top: 4px; background: #22c55e; }
 #summary-via::before { top: 27px; background: #8b5cf6; border-radius: 3px; }
 #summary-end::before { bottom: 4px; background: #ef4444; }
+.meet #summary-end::before { background: #22c55e; }
 .summary-when {
   grid-area: when;
   text-align: right;
@@ -363,7 +364,8 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
   padding-left: 4px;
 }
 /* On the end field's label line, which is empty past its word. */
-#add-via {
+#add-via,
+#meet-off {
   position: absolute;
   right: 0;
   top: -4px;
@@ -377,8 +379,14 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
   font-size: 0.75rem;
   cursor: pointer;
 }
-#add-via:hover { background: rgba(240,242,160,0.08); }
-#add-via:focus-visible { outline: 2px solid rgba(240,242,160,0.7); }
+#add-via:hover,
+#meet-off:hover { background: rgba(240,242,160,0.08); }
+#add-via:focus-visible,
+#meet-off:focus-visible { outline: 2px solid rgba(240,242,160,0.7); }
+/* Two people meeting (fields.ts setMeet): neither a stop nor a direction. */
+body:not(.meet) #meet-off,
+.meet #add-via,
+.meet #swap-btn,
 #add-via[hidden],
 .input-wrap[hidden] { display: none; }
 #swap-btn {
@@ -644,6 +652,7 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
 }
 #map .map-pin.start { background: #22c55e; }
 #map .map-pin.end { background: #ef4444; }
+.meet #map .map-pin.end { background: #22c55e; }
 /* A square, so it stands apart without its colour. */
 #map .map-pin.via { background: #8b5cf6; border-radius: 3px; }
 
@@ -684,6 +693,8 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
   border-radius: 0 0 2px 0;
   transform: translateX(-50%) rotate(45deg);
 }
+/* Over the meeting point's pin, not over the line. */
+.meet #map .route-label-pill { bottom: 13px; }
 #map .route-label-pill.sunny { color: #f0f2a0; border-color: rgba(247,245,109,0.55); }
 #map .route-label-pill.shady { color: #e8c8f0; border-color: rgba(231,135,255,0.55); }
 #map .route-label-pill.active { opacity: 1; border-color: #fff; font-weight: 700; }
@@ -1407,9 +1418,19 @@ body:has(#results.expanded) #depart-advice { display: none; }
   text-align: center;
 }
 .ratio-delta:empty { display: none; }
+/* Two people meeting: the figures are the spot's. The details are those of
+   the whole way from one to the other, which nobody walks. */
+.meet-ratio { display: none; margin-top: 6px; font-size: 0.78rem; color: #d8dbc8; text-align: center; }
+.meet .meet-ratio { display: block; }
+.meet .ratio-delta { margin-top: 2px; }
+.meet #results .route-details,
+.meet #similar-routes-note { display: none; }
+.meet #results { --drawer-peek: calc(188px + var(--credits-h)); }
+.meet #results.night .meet-ratio { display: none; }
 
 @media (max-height: 700px) {
   #results { --drawer-peek: calc(142px + var(--credits-h)); }
+  .meet #results { --drawer-peek: calc(162px + var(--credits-h)); }
   #drawer-handle { padding: 6px 0 7px; }
   /* No room for the label above the tabs here: icon only. */
   #share-btn { top: 4px; padding: 0 6px; }
@@ -1472,7 +1493,8 @@ body:has(#results.expanded) #depart-advice { display: none; }
 
 /* ── Language and about buttons in header ── */
 #lang-btn,
-#about-btn {
+#about-btn,
+#actions-btn {
   width: 32px; height: 32px;
   padding: 0;
   border-radius: 8px;
@@ -1492,45 +1514,41 @@ body:has(#results.expanded) #depart-advice { display: none; }
 #lang-btn { font-size: 0.72rem; letter-spacing: 0.04em; }
 #lang-btn:hover,
 #lang-btn[aria-expanded="true"],
-#about-btn:hover { border-color: #f0f2a0; color: #f0f2a0; }
+#about-btn:hover,
+#actions-btn:hover,
+#actions-btn[aria-expanded="true"] { border-color: #f0f2a0; color: #f0f2a0; }
 
-/* A walk back to its start: the button, and its durations underneath. */
-#loop-picker { position: relative; display: flex; }
-#loop-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-  border: 1.5px solid rgba(240,242,160,0.2);
-  background: transparent;
-  color: #f0f2a0;
-  font-size: 0.8rem;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-#loop-btn .loop-ico { display: flex; }
-#loop-btn:hover,
-#loop-btn[aria-expanded="true"] { border-color: #f0f2a0; }
+/* What the form alone doesn't offer, in a menu at the end of the header. */
+#actions-picker { position: relative; display: flex; }
 /* Over the form and the intro bubble while the menu is open. */
-#header:has(#loop-btn[aria-expanded="true"]) { z-index: 1400; }
-#loop-menu {
+#header:has(#actions-btn[aria-expanded="true"]) { z-index: 1400; }
+#actions-menu {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  margin: 0;
   padding: 4px;
-  list-style: none;
   background: #161b12;
   border: 1.5px solid rgba(240,242,160,0.2);
   border-radius: 8px;
   box-shadow: 0 2px 10px rgba(0,0,0,0.3);
 }
-#loop-menu[hidden] { display: none; }
-#loop-menu button {
+#actions-menu[hidden] { display: none; }
+#loop-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px 4px;
+  color: #f0f2a0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+#loop-options { margin: 0; padding: 0; list-style: none; }
+.menu-ico { display: flex; flex-shrink: 0; }
+#actions-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   min-height: 44px;
   padding: 0 14px;
@@ -1543,17 +1561,11 @@ body:has(#results.expanded) #depart-advice { display: none; }
   white-space: nowrap;
   cursor: pointer;
 }
-#loop-menu button:hover { background: rgba(240,242,160,0.1); color: #f0f2a0; }
-/* No room for the words next to the logo. */
-@media (max-width: 379px) {
-  #loop-btn { width: 32px; padding: 0; justify-content: center; }
-  .loop-label {
-    position: absolute;
-    width: 1px; height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
+/* Under the title's words, past its icon. */
+#loop-options button { padding-left: 38px; }
+#actions-menu #meet-btn { color: #f0f2a0; font-weight: 700; }
+#actions-menu hr { margin: 4px 14px; border: none; border-top: 1px solid rgba(240,242,160,0.13); }
+#actions-menu button:hover { background: rgba(240,242,160,0.1); color: #f0f2a0; }
 
 /* The other languages, in a row to the left of the button. On a narrow
    screen the row runs over the logo, on a fill of its own. */
@@ -1718,7 +1730,9 @@ body:has(#results.expanded) #depart-advice { display: none; }
      the icons above and below it. */
   .route-inputs { gap: 14px; }
   #swap-btn { top: 57px; }
-  #add-via {
+  #add-via,
+  .meet #meet-off {
+    gap: 5px;
     top: -9.5px;
     height: 24px;
     display: flex;
@@ -1743,13 +1757,13 @@ body:has(#results.expanded) #depart-advice { display: none; }
   .clear-btn { right: 54px; }
   #clear-via { right: 15px; }
   #lang-btn,
-  #loop-btn,
+  #actions-btn,
   #about-btn { position: relative; }
   .clear-btn::after,
   .geo-btn::after,
   #swap-btn::after,
   #lang-btn::after,
-  #loop-btn::after,
+  #actions-btn::after,
   #about-btn::after,
   #app-description-close::after,
   #onboarding-note-close::after {
@@ -1761,8 +1775,6 @@ body:has(#results.expanded) #depart-advice { display: none; }
     height: 44px;
     transform: translate(-50%, -50%);
   }
-  /* Wider than that square already, where it shows its words. */
-  #loop-btn::after { width: max(100%, 44px); }
   /* Between the two fields there is no room for 44px of height: the swap
      button widens only, and taps on the fields stay with the fields. */
   #swap-btn::after { height: 100%; }
