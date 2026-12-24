@@ -192,7 +192,7 @@ export async function handleSearch(
     const session = createSearchSession({
       startC, endC, startQ, endQ, demo, searchStart,
       midLat, midLng, destTz, tDate, sun, night, switzerland,
-      routes, shade, route,
+      routes, shade, route, stale,
     });
     session.showFirst();
 
@@ -208,6 +208,7 @@ export async function handleSearch(
         if (stale()) return;
         session.applyVegetation(vegRes);
         session.reportSearch();
+        session.adviseDeparture();
       });
     } else {
       session.reportSearch();

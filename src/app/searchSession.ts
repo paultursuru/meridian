@@ -1,11 +1,12 @@
-import { getSun, getSunTimes, makeSunSampler, isGrazingSun, isEclipseWindow, ECLIPSE_2026 } from '../lib/sun.js';
+import { getSun, getSunTimes, makeSunSampler, isGrazingSun, GRAZING_SUN_DEG, isEclipseWindow, ECLIPSE_2026 } from '../lib/sun.js';
 import { heightNote, type fetchBuildings } from '../lib/buildings.js';
 import type { fetchVegetation } from '../lib/trees.js';
 import type { buildRoutes } from '../lib/routing.js';
 import { scoreRoute, rankRoutes } from '../lib/shadow.js';
+import { departureInstants, scoreDepartures, pickDeparture } from '../lib/bestDeparture.js';
 import { deciduousLeafFrac } from '../lib/season.js';
 import { dateValueInZone, formatTimeInZone, minutesInZone } from '../lib/timezone.js';
-import { weatherAt, type fetchWeather } from '../lib/weather.js';
+import { weatherAt, isForecastable, type fetchWeather } from '../lib/weather.js';
 import { preselectTab } from '../lib/preselect.js';
 import { showResults, showQualityNote, showScrubber, hideScrubber, reshowScrubber, setScrubberLabel, announce } from '../lib/ui.js';
 import { buildShareQuery } from '../lib/share.js';
@@ -18,11 +19,16 @@ import { el, input } from './dom';
 import { state, urlHasSearch } from './state';
 import { updateSunInfo, updateMapWeather } from './sunInfo';
 import { syncHourBadges } from './hourBadges';
+import { setDepartAdvice, clearDepartAdvice } from './departAdvice';
 import { hideOnboardingButton, showOnboardingNote } from './intro';
 import { showFormSummary, updateFormSummary } from './formSummary';
 
 // Cloud cover (%) above which the sunny/shady distinction stops mattering
 const OVERCAST_PCT = 60;
+
+// A search this recent is still for now: the form fills whole minutes, and the
+// routes and trees take a while to land.
+const NOW_TOLERANCE_MS = 5 * 60_000;
 
 type BuildingsResult = Awaited<ReturnType<typeof fetchBuildings>>;
 type VegetationResult = Awaited<ReturnType<typeof fetchVegetation>>;
@@ -50,13 +56,15 @@ export type SearchContext = {
   shade: ShadeData | null;
   // The route a shared link opens on. Null lets the weather pick.
   route: 'sunny' | 'shady' | null;
+  // A newer search, or Back, has made this one stale.
+  stale: () => boolean;
 };
 
 // A search on screen, from its first render to its last refinement.
 // Buildings are fixed for the search; weather and vegetation land later, and
 // the scrubber moves the instant.
 export function createSearchSession(ctx: SearchContext) {
-  const { startC, endC, startQ, endQ, demo, searchStart, midLat, midLng, destTz, tDate, sun, night, switzerland, routes, shade, route } = ctx;
+  const { startC, endC, startQ, endQ, demo, searchStart, midLat, midLng, destTz, tDate, sun, night, switzerland, routes, shade, route, stale } = ctx;
 
   const sunTimes = getSunTimes(tDate, midLat, midLng);
   // Fixed per search (the scrubber stays in the day). Gates the marker.
@@ -158,6 +166,7 @@ export function createSearchSession(ctx: SearchContext) {
   }
 
   function showFirst() {
+    clearDepartAdvice();
     updateHeightNote();
     // A search started from the empty app pushes its own entry so Back
     // undoes it, before renderAt's replaceState can touch the empty app's.
@@ -194,14 +203,17 @@ export function createSearchSession(ctx: SearchContext) {
     hourlyWeather = hourly;
     // No renderAt: weather changes neither scores nor the map.
     updateWeatherInfo(currentInstant);
-    selectRoute(single ? 'sunny' : route ?? preselectTab({
-      altDeg: sun.altDeg,
-      // The searched instant, not a scrubbed one.
-      temperature: weatherAt(hourlyWeather, tDate)?.temperature ?? null,
-      month: tDate.getUTCMonth(),
-      lat: midLat,
-    }));
+    selectRoute(single ? 'sunny' : preferredSide());
   }
+
+  // What this walk is after: the link's choice, else the weather's guess.
+  const preferredSide = () => (route ?? preselectTab({
+    altDeg: sun.altDeg,
+    // The searched instant, not a scrubbed one.
+    temperature: weatherAt(hourlyWeather, tDate)?.temperature ?? null,
+    month: tDate.getUTCMonth(),
+    lat: midLat,
+  })) as 'sunny' | 'shady';
 
   // One sentence for screen readers, once per search: each route's share and
   // duration, as the panel shows them.
@@ -278,6 +290,41 @@ export function createSearchSession(ctx: SearchContext) {
     reselectActiveRoute();
   }
 
+  // When to leave, from the searched instant to sunset. Last, once the trees
+  // are in: nothing waits on it, and the line shows only if there is one.
+  // Not the demo, whose note is already there, nor a departure in the past.
+  async function adviseDeparture() {
+    const from = tDate.getTime();
+    const age = Date.now() - from;
+    if (night || demo || buildingsStatus === 'failed' || age > NOW_TOLERANCE_MS) return;
+    // Too far off for a forecast, the sun alone decides. One that should be
+    // there and isn't could hide an overcast sky.
+    const forecast = isForecastable(tDate);
+    const usable = (t: number) => {
+      const at = new Date(t);
+      if (getSun(at, midLat, midLng).altDeg < GRAZING_SUN_DEG) return false;
+      return !forecast || (weatherAt(hourlyWeather, at)?.cloudCover ?? 100) < OVERCAST_PCT;
+    };
+    // Low sun, overcast or unknown sky at the searched hour: nothing to compare with.
+    if (!usable(from)) return;
+    const samplers = new Map<number, ReturnType<typeof makeSunSampler>>();
+    const samplerAt = (t: number) => {
+      if (!samplers.has(t)) samplers.set(t, makeSunSampler(new Date(t), midLat, midLng));
+      return samplers.get(t)!;
+    };
+    const rows = await scoreDepartures(routes, departureInstants(from, sunTimes.sunset.getTime()).filter(usable), {
+      scoreAt: (rt: (typeof routes)[number], t: number) => scoreRoute(rt, buildings, trees, samplerAt(t), leafFrac, forests).score,
+      // A task, not a microtask: taps and drags get in between.
+      pause: () => new Promise(resolve => setTimeout(resolve)),
+      stale,
+    });
+    if (!rows) return;
+    const pick = (goal: 'sunny' | 'shady') => pickDeparture(rows, goal, { usable, isNow: Math.abs(age) <= NOW_TOLERANCE_MS });
+    // One route: there is no tab to follow, so the weather's guess stands in.
+    const sunnyGoal = single ? preferredSide() : 'sunny';
+    setDepartAdvice({ sunny: pick(sunnyGoal), shady: pick('shady'), sunnyGoal }, destTz, activeRoute());
+  }
+
   // Once per search: right away at night, else once vegetation settles and
   // status and delta are final.
   function reportSearch() {
@@ -297,5 +344,5 @@ export function createSearchSession(ctx: SearchContext) {
     });
   }
 
-  return { showFirst, applyWeather, announceResult, startScrubber, applyVegetation, reportSearch };
+  return { showFirst, applyWeather, announceResult, startScrubber, applyVegetation, reportSearch, adviseDeparture };
 }

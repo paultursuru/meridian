@@ -651,6 +651,12 @@ function travelScrubberTo(range, target) {
   markTravelRaf = requestAnimationFrame(frame);
 }
 
+// The same slide for the departure advice. It counts as a marker travel for the
+// caller: a move of ours, not a drag.
+export function travelTo(minutes) {
+  travelScrubberTo(document.getElementById('scrubber-range'), minutes);
+}
+
 function initScrubber() {
   if (scrubberInited) return;
   scrubberInited = true;

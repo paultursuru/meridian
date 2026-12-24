@@ -24,6 +24,13 @@ const t = translations[lang];
       <p id="hour-bubble" hidden></p>
     </div>
   </div>
+  <!-- When to leave, once the day is scored. A button when it has a time to go
+       to, plain text when it says to leave now. Always in the page, like the
+       bubble above, to be read out as it fills. -->
+  <div id="depart-advice" role="status">
+    <button id="depart-advice-go" type="button" hidden></button>
+    <p id="depart-advice-text" hidden></p>
+  </div>
   <span id="scrubber-time"></span>
   <div id="scrubber-rail">
     <div id="scrubber-track">
