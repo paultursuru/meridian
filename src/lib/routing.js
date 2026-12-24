@@ -115,7 +115,7 @@ function parseFeatures(features) {
   });
 }
 
-async function orsPost(body) {
+export async function orsPost(body) {
   let lastStatus;
   for (let attempt = 0; attempt <= BACKOFF_MS.length; attempt++) {
     if (attempt > 0) await new Promise(res => setTimeout(res, BACKOFF_MS[attempt - 1]));
