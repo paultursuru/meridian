@@ -3,7 +3,7 @@ import { heightNote, type fetchBuildings } from '../lib/buildings.js';
 import type { fetchVegetation } from '../lib/trees.js';
 import type { buildRoutes } from '../lib/routing.js';
 import { scoreRoute, rankRoutes } from '../lib/shadow.js';
-import { departureInstants, scoreDepartures, pickDeparture } from '../lib/bestDeparture.js';
+import { departureInstants, quarterHours, scoreDepartures, pickDeparture } from '../lib/bestDeparture.js';
 import { deciduousLeafFrac } from '../lib/season.js';
 import { dateValueInZone, formatTimeInZone, minutesInZone } from '../lib/timezone.js';
 import { weatherAt, isForecastable, type fetchWeather } from '../lib/weather.js';
@@ -20,6 +20,7 @@ import { state, urlHasSearch } from './state';
 import { updateSunInfo, updateMapWeather } from './sunInfo';
 import { syncHourBadges } from './hourBadges';
 import { setDepartAdvice, clearDepartAdvice } from './departAdvice';
+import { setSunRibbon, clearSunRibbon } from './sunRibbon';
 import { hideOnboardingButton, showOnboardingNote } from './intro';
 import { showFormSummary, updateFormSummary } from './formSummary';
 
@@ -167,6 +168,7 @@ export function createSearchSession(ctx: SearchContext) {
 
   function showFirst() {
     clearDepartAdvice();
+    clearSunRibbon();
     updateHeightNote();
     // A search started from the empty app pushes its own entry so Back
     // undoes it, before renderAt's replaceState can touch the empty app's.
@@ -290,13 +292,35 @@ export function createSearchSession(ctx: SearchContext) {
     reselectActiveRoute();
   }
 
-  // When to leave, from the searched instant to sunset. Last, once the trees
-  // are in: nothing waits on it, and the line shows only if there is one.
-  // Not the demo, whose note is already there, nor a departure in the past.
-  async function adviseDeparture() {
+  // The routes over the whole day, once the trees are in: nothing waits on it.
+  // The rest of the day goes first, for the advice; the ribbon needs it all.
+  async function scoreDay() {
+    // Without buildings, everything would look sunny.
+    if (night || buildingsStatus === 'failed') return;
     const from = tDate.getTime();
-    const age = Date.now() - from;
-    if (night || demo || buildingsStatus === 'failed' || age > NOW_TOLERANCE_MS) return;
+    const score = (instants: number[]) => {
+      const samplers = new Map(instants.map(t => [t, makeSunSampler(new Date(t), midLat, midLng)]));
+      return scoreDepartures(routes, instants, {
+        scoreAt: (rt: (typeof routes)[number], t: number) => scoreRoute(rt, buildings, trees, samplers.get(t)!, leafFrac, forests).score,
+        // A task, not a microtask: taps and drags get in between.
+        pause: () => new Promise(resolve => setTimeout(resolve)),
+        stale,
+      });
+    };
+    const ahead = await score(departureInstants(from, sunTimes.sunset.getTime()));
+    if (!ahead) return;
+    adviseDeparture(ahead);
+    const before = await score(quarterHours(sunTimes.sunrise.getTime(), from - 1));
+    if (!before) return;
+    setSunRibbon([...before, ...ahead], t => minutesInZone(new Date(t), destTz), activeRoute());
+  }
+
+  // When to leave, from the searched instant to sunset. The line shows only if
+  // there is one. Not the demo, whose note is already there, nor a departure
+  // in the past.
+  function adviseDeparture(rows: NonNullable<Awaited<ReturnType<typeof scoreDepartures>>>) {
+    const age = Date.now() - tDate.getTime();
+    if (demo || age > NOW_TOLERANCE_MS) return;
     // Too far off for a forecast, the sun alone decides. One that should be
     // there and isn't could hide an overcast sky.
     const forecast = isForecastable(tDate);
@@ -305,20 +329,6 @@ export function createSearchSession(ctx: SearchContext) {
       if (getSun(at, midLat, midLng).altDeg < GRAZING_SUN_DEG) return false;
       return !forecast || (weatherAt(hourlyWeather, at)?.cloudCover ?? 100) < OVERCAST_PCT;
     };
-    // Low sun, overcast or unknown sky at the searched hour: nothing to compare with.
-    if (!usable(from)) return;
-    const samplers = new Map<number, ReturnType<typeof makeSunSampler>>();
-    const samplerAt = (t: number) => {
-      if (!samplers.has(t)) samplers.set(t, makeSunSampler(new Date(t), midLat, midLng));
-      return samplers.get(t)!;
-    };
-    const rows = await scoreDepartures(routes, departureInstants(from, sunTimes.sunset.getTime()).filter(usable), {
-      scoreAt: (rt: (typeof routes)[number], t: number) => scoreRoute(rt, buildings, trees, samplerAt(t), leafFrac, forests).score,
-      // A task, not a microtask: taps and drags get in between.
-      pause: () => new Promise(resolve => setTimeout(resolve)),
-      stale,
-    });
-    if (!rows) return;
     const pick = (goal: 'sunny' | 'shady') => pickDeparture(rows, goal, { usable, isNow: Math.abs(age) <= NOW_TOLERANCE_MS });
     // One route: there is no tab to follow, so the weather's guess stands in.
     const sunnyGoal = single ? preferredSide() : 'sunny';
@@ -344,5 +354,5 @@ export function createSearchSession(ctx: SearchContext) {
     });
   }
 
-  return { showFirst, applyWeather, announceResult, startScrubber, applyVegetation, reportSearch, adviseDeparture };
+  return { showFirst, applyWeather, announceResult, startScrubber, applyVegetation, reportSearch, scoreDay };
 }

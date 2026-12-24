@@ -11,11 +11,17 @@ export const MIN_MINUTES = 2;
 // Departures this close to the best one count as good as it.
 const PLATEAU_POINTS = 3;
 
+// Every round quarter of an hour from one instant to another.
+export function quarterHours(from, to) {
+  const instants = [];
+  for (let t = Math.ceil(from / QUARTER) * QUARTER; t <= to; t += QUARTER) instants.push(t);
+  return instants;
+}
+
 // The searched instant, an hour later, and every round quarter until sunset.
 export function departureInstants(from, sunset) {
-  const instants = new Set([from]);
+  const instants = new Set([from, ...quarterHours(from, sunset)]);
   if (from + HOUR <= sunset) instants.add(from + HOUR);
-  for (let t = Math.ceil(from / QUARTER) * QUARTER; t <= sunset; t += QUARTER) instants.add(t);
   return [...instants].sort((a, b) => a - b);
 }
 

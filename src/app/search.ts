@@ -208,7 +208,7 @@ export async function handleSearch(
         if (stale()) return;
         session.applyVegetation(vegRes);
         session.reportSearch();
-        session.adviseDeparture();
+        session.scoreDay();
       });
     } else {
       session.reportSearch();

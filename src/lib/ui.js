@@ -3,6 +3,7 @@ import { routesAlike } from './shadow.js';
 import { tr } from './i18n.js';
 import { track } from './analytics.js';
 import { getLang } from './i18n.js';
+import { ribbonGradient } from './sunRibbon.js';
 
 // The status strings open on an emoji, which a screen reader reads by name.
 const LEAD_EMOJI = /^(\p{Extended_Pictographic}\uFE0F?)\s*/u;
@@ -714,6 +715,16 @@ function setScrubberMark(bounds) {
   el.style.left = `calc(${SCRUBBER_THUMB_HALF_PX}px + (100% - ${SCRUBBER_THUMB_HALF_PX * 2}px) * ${frac})`;
   el.title = mark.label;
   el.setAttribute('aria-label', mark.label);
+}
+
+// points: see sunRibbon.js#ribbonGradient. Null goes back to the plain rail.
+export function setScrubberRibbon(points) {
+  const range = document.getElementById('scrubber-range');
+  const gradient = points ? ribbonGradient(points, {
+    min: Number(range.min), max: Number(range.max), inset: SCRUBBER_THUMB_HALF_PX,
+  }) : '';
+  if (gradient) range.style.setProperty('--ribbon', gradient);
+  else range.style.removeProperty('--ribbon');
 }
 
 // bounds: { min, max, value, label } in minutes-since-local-midnight (see
