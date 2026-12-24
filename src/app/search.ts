@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/astro';
 import { getSun, isNight, nextSunriseAfter } from '../lib/sun.js';
 import { geocode } from '../lib/geocode.js';
 import { buildRoutes } from '../lib/routing.js';
+import { buildLoops } from '../lib/loops.js';
 import { routesBbox, fetchBuildings } from '../lib/buildings.js';
 import { fetchTileBuildings } from '../lib/tileBuildings.js';
 import { fetchVegetation } from '../lib/trees.js';
@@ -87,7 +88,8 @@ async function loadBuildings(
 }
 
 export async function handleSearch(
-  { onboarding: demo = false, route = null }: { onboarding?: boolean; route?: 'sunny' | 'shady' | null } = {},
+  { onboarding: demo = false, route = null, loop: askedLoop = null }:
+  { onboarding?: boolean; route?: 'sunny' | 'shady' | null; loop?: number | null } = {},
 ) {
   const searchStart = performance.now();
   const startQ = input('inp-start').value.trim();
@@ -108,6 +110,9 @@ export async function handleSearch(
   // Past the check: a refused search must not make the running one stale.
   const mySearchGen = ++state.searchGeneration;
   state.onboarding = demo;
+  // The same loop at another time, as long as both ends still match.
+  const loop = askedLoop ?? (startQ === endQ ? state.loop : null);
+  state.loop = loop;
   // From the empty app, showFirst pushes an entry and sets this. Over a
   // search, the entry stays that search's: pushed by us, or the link's.
   if (!urlHasSearch()) state.searchEntryPushed = false;
@@ -132,9 +137,10 @@ export async function handleSearch(
     searchStatus(tr('status_geocoding'));
     // Same anchor as the autocomplete: typed + Enter resolves where the
     // suggestions would.
+    const startP = field('start').getPlace() ?? geocode(startQ, { role: 'start', near: searchAnchor('end') });
     const [startC, endC] = await Promise.all([
-      field('start').getPlace() ?? geocode(startQ, { role: 'start', near: searchAnchor('end') }),
-      field('end').getPlace()   ?? geocode(endQ, { role: 'end', near: searchAnchor('start') }),
+      startP,
+      loop ? startP : field('end').getPlace() ?? geocode(endQ, { role: 'end', near: searchAnchor('start') }),
     ]);
     // Each call from here on is one a stale search must not make, the
     // router's above all: its quota is counted.
@@ -159,7 +165,10 @@ export async function handleSearch(
     const weatherP = night ? Promise.resolve(null) : fetchWeather(midLat, midLng, tDate);
 
     step = 'route';
-    const routes = await buildRoutes(startC, endC, searchStatus);
+    const found = loop ? await buildLoops(startC, loop, searchStatus) : await buildRoutes(startC, endC, searchStatus);
+    // At night only one is shown: for a loop, the closest to the duration
+    // asked for, which comes first, and not the shortest.
+    const routes = loop && night ? found.slice(0, 1) : found;
     if (stale()) return;
     if (!routes.length) throw noRouteError();
 
@@ -192,7 +201,7 @@ export async function handleSearch(
     const session = createSearchSession({
       startC, endC, startQ, endQ, demo, searchStart,
       midLat, midLng, destTz, tDate, sun, night, switzerland,
-      routes, shade, route, stale,
+      routes, shade, route, loop, stale,
     });
     session.showFirst();
 
@@ -227,6 +236,7 @@ export async function handleSearch(
       code: code ?? 'unknown',
       step,
       ...(role ? { field: role } : {}),
+      ...(loop ? { loop } : {}),
       // The upstream's HTTP status (ORS 400 vs 404 vs 502), which `code`
       // folds together: seven ROUTE_FAILED in one session on 2026-12-19
       // could not be told apart from the logs, which drop /api/ queries.

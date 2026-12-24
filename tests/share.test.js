@@ -53,7 +53,7 @@ describe('parseShareQuery', () => {
   });
 
   it('returns nulls for missing or malformed params', () => {
-    expect(parseShareQuery('')).toEqual({ start: null, end: null, date: null, time: null, route: null, onboarding: false });
+    expect(parseShareQuery('')).toEqual({ start: null, end: null, date: null, time: null, route: null, loop: null, onboarding: false });
     expect(parseShareQuery('?from=abc,def&to=1,2,3').start).toBeNull();
     expect(parseShareQuery('?from=46.5&to=47,7').start).toBeNull();
     expect(parseShareQuery('?from=46.5,6.6&dt=oops').date).toBeNull();
@@ -112,5 +112,22 @@ describe('withRoute', () => {
 
   it('leaves the query alone for an unknown route', () => {
     expect(withRoute('?from=46.5,6.6&r=sunny', 'both')).toBe('from=46.5%2C6.6&r=sunny');
+  });
+});
+
+describe('loop', () => {
+  const place = { lat: 46.5167, lng: 6.6291 };
+
+  it('survives the round trip', () => {
+    const query = buildShareQuery({ start: place, end: place, date: '2026-08-15', time: '12:30', loop: 20 });
+    expect(parseShareQuery(query).loop).toBe(20);
+  });
+
+  it('stays out of the link of an ordinary trip', () => {
+    expect(buildShareQuery({ start: place, end: place, date: null, time: null })).not.toContain('loop');
+  });
+
+  it.each(['', 'abc', '0', '4', '61', '12.5', '-20'])('ignores loop=%s', (value) => {
+    expect(parseShareQuery(`loop=${value}`).loop).toBeNull();
   });
 });

@@ -14,6 +14,9 @@ export const state = {
   shown: null as ShownSearch | null,
   // The search on screen, or loading, is the demo.
   onboarding: false,
+  // Minutes of the last loop searched, null after a trip from A to B. Lets
+  // another departure time search the loop again.
+  loop: null as number | null,
   // The search entry under the app is ours, not a landed-on link: Back from
   // it stays in the app. Later searches replace it, so it holds until the URL
   // loses its search.

@@ -563,9 +563,15 @@ export function displayRoutes(startC, endC, sunny, shady, { fit = true } = {}) {
   drawRoutes();
 
   markerLayers.push(L.marker([startC.lat, startC.lng], { icon: pinIcon('start'), keyboard: false }).addTo(_map));
-  markerLayers.push(L.marker([endC.lat,   endC.lng],   { icon: pinIcon('end'), keyboard: false }).addTo(_map));
+  // A loop ends on its start pin, and only its line says how far it goes.
+  const loop = startC.lat === endC.lat && startC.lng === endC.lng;
+  if (!loop) markerLayers.push(L.marker([endC.lat, endC.lng], { icon: pinIcon('end'), keyboard: false }).addTo(_map));
 
-  if (fit) fitWithChrome(L.latLngBounds([startC.lat, startC.lng], [endC.lat, endC.lng]));
+  if (fit) {
+    fitWithChrome(loop
+      ? L.latLngBounds([sunny, shady].flatMap(rt => (rt ? rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]) : [])))
+      : L.latLngBounds([startC.lat, startC.lng], [endC.lat, endC.lng]));
+  }
   // The fit may not fire a zoomend (same zoom as before), and the labels were
   // placed at the zoom before it.
   placeLabels();

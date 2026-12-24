@@ -66,6 +66,13 @@ function clearField(role: Role) {
   input(`inp-${role}`).focus();
 }
 
+// A loop ends where it starts: the end field says so, with a single pin.
+export function mirrorStart() {
+  ac.end.setState(ac.start.getState());
+  if (mapLoaded()) map.clearPreviewPin('end');
+  syncInputState();
+}
+
 let swapAngle = 0;
 function swapEndpoints() {
   const a = ac.start.getState();

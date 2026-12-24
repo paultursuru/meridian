@@ -1,5 +1,8 @@
 ---
 import { translations, LANGS, langPath, type Lang } from '../../lib/i18n';
+import loopIcon from '../../icons/loop.svg?raw';
+
+const LOOP_MINUTES = [10, 20, 30];
 
 interface Props {
   lang: Lang;
@@ -18,8 +21,19 @@ const t = translations[lang];
     </a>
   </div>
   <div id="header-right">
+    <!-- A walk from here back to here (loopMenu.ts). -->
+    <div id="loop-picker">
+      <button id="loop-btn" type="button" aria-expanded="false" aria-controls="loop-menu">
+        <span class="loop-ico" aria-hidden="true" set:html={loopIcon} /><span class="loop-label">{t.loop_btn}</span>
+      </button>
+      <ul id="loop-menu" hidden>
+        {LOOP_MINUTES.map(min => (
+          <li><button type="button" data-minutes={min}>{t.loop_option.replace('{min}', String(min))}</button></li>
+        ))}
+      </ul>
+    </div>
     <!-- The other languages open to the left of the button, over the space
-         between it and the logo (langMenu.ts). -->
+         between it and the logo (headerMenu.ts). -->
     <div id="lang-picker">
       <button id="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu">
         <span class="sr-only">{t.lang_menu} </span>{lang.toUpperCase()}

@@ -13,7 +13,8 @@ import { initGeoButtons, initLocateMe, prefillFromRelaunch, initInitialMapCenter
 import { initShareButton } from './shareButton';
 import { initFormSummary } from './formSummary';
 import { initAboutDrawer } from './aboutDrawer';
-import { initLangMenu } from './langMenu';
+import { initHeaderMenu } from './headerMenu';
+import { initLoopMenu } from './loopMenu';
 import { initSearch, handleSearch } from './search';
 import { initNavigation, restoreFromUrl, startOnboarding, leaveOnboarding, leaveSearch } from './navigation';
 
@@ -64,7 +65,8 @@ initFormSummary();
 // must answer meanwhile.
 initLocateMe();
 initAboutDrawer();
-initLangMenu();
+initHeaderMenu('lang');
+initLoopMenu({ onStart: leaveOnboarding, onSearch: loop => handleSearch({ loop }) });
 initNavigation();
 
 // A link with a search is about to show results: no demo button over them,

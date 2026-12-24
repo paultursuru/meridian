@@ -94,7 +94,7 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
 #app-description-close:hover { color: #d8dbc8; background: rgba(240,242,160,0.08); }
 @media (max-width: 600px) {
   #header-logo { font-size: 1rem; }
-  /* The two buttons' 44px tap squares side by side, with a pixel to spare. */
+  /* The buttons' 44px tap squares side by side, with a pixel to spare. */
   #header-right { gap: 14px; }
   #app-description-arrow { width: 24px; }
 }
@@ -1466,6 +1466,67 @@ body:has(#results.expanded) #depart-advice { display: none; }
 #lang-btn[aria-expanded="true"],
 #about-btn:hover { border-color: #f0f2a0; color: #f0f2a0; }
 
+/* A walk back to its start: the button, and its durations underneath. */
+#loop-picker { position: relative; display: flex; }
+#loop-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(240,242,160,0.2);
+  background: transparent;
+  color: #f0f2a0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+#loop-btn .loop-ico { display: flex; }
+#loop-btn:hover,
+#loop-btn[aria-expanded="true"] { border-color: #f0f2a0; }
+/* Over the form and the intro bubble while the menu is open. */
+#header:has(#loop-btn[aria-expanded="true"]) { z-index: 1400; }
+#loop-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: #161b12;
+  border: 1.5px solid rgba(240,242,160,0.2);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+#loop-menu[hidden] { display: none; }
+#loop-menu button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: #d8dbc8;
+  font-size: 0.9rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#loop-menu button:hover { background: rgba(240,242,160,0.1); color: #f0f2a0; }
+/* No room for the words next to the logo. */
+@media (max-width: 379px) {
+  #loop-btn { width: 32px; padding: 0; justify-content: center; }
+  .loop-label {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* The other languages, in a row to the left of the button. On a narrow
    screen the row runs over the logo, on a fill of its own. */
 #lang-picker { position: relative; display: flex; }
@@ -1643,11 +1704,13 @@ body:has(#results.expanded) #depart-advice { display: none; }
   #search-panel input[type="text"] { padding-right: 90px; }
   .clear-btn { right: 54px; }
   #lang-btn,
+  #loop-btn,
   #about-btn { position: relative; }
   .clear-btn::after,
   .geo-btn::after,
   #swap-btn::after,
   #lang-btn::after,
+  #loop-btn::after,
   #about-btn::after,
   #app-description-close::after,
   #onboarding-note-close::after {
@@ -1659,6 +1722,8 @@ body:has(#results.expanded) #depart-advice { display: none; }
     height: 44px;
     transform: translate(-50%, -50%);
   }
+  /* Wider than that square already, where it shows its words. */
+  #loop-btn::after { width: max(100%, 44px); }
   /* Between the two fields there is no room for 44px of height: the swap
      button widens only, and taps on the fields stay with the fields. */
   #swap-btn::after { height: 100%; }
