@@ -4,6 +4,7 @@ import { geocode } from '../lib/geocode.js';
 import { buildRoutes } from '../lib/routing.js';
 import { buildLoops } from '../lib/loops.js';
 import { buildRoutesVia } from '../lib/via.js';
+import { meetingSpots } from '../lib/meeting.js';
 import { routesBbox, fetchBuildings } from '../lib/buildings.js';
 import { fetchTileBuildings } from '../lib/tileBuildings.js';
 import { fetchVegetation } from '../lib/trees.js';
@@ -105,7 +106,7 @@ export async function handleSearch(
     // Otherwise the toast stacks on the intro bubble, which already says
     // to fill the fields.
     hideAppDescription();
-    showToast(tr('alert_empty'));
+    showToast(tr(state.meet ? 'meet_needs_two' : 'alert_empty'));
     input(startQ ? 'inp-end' : 'inp-start').focus();
     return;
   }
@@ -117,7 +118,8 @@ export async function handleSearch(
   const sameLoop = askedLoop ?? (startQ === endQ ? state.loop : null);
   state.loop = sameLoop;
   // Through a stop, the walk is as long as the stop makes it.
-  const loop = viaQ ? null : sameLoop;
+  const loop = viaQ || state.meet ? null : sameLoop;
+  const { meet } = state;
   // From the empty app, showFirst pushes an entry and sets this. Over a
   // search, the entry stays that search's: pushed by us, or the link's.
   if (!urlHasSearch()) state.searchEntryPushed = false;
@@ -179,7 +181,12 @@ export async function handleSearch(
     // asked for, which comes first, and not the shortest.
     const routes = loop && night ? found.slice(0, 1) : found;
     if (stale()) return;
-    if (!routes.length) throw noRouteError();
+    // Once per search: the sun moves, not where they can meet.
+    const spots = meet
+      ? new Map<(typeof routes)[number], ReturnType<typeof meetingSpots>>(routes.map((rt: (typeof routes)[number]) => [rt, meetingSpots(rt)]))
+      : null;
+    // No spot at all between two people at the same place.
+    if (!routes.length || (spots && ![...spots.values()].some(s => s.length))) throw noRouteError();
 
     // The form answers before map.js has loaded, and so do the geocoder and
     // the routing. The buildings and the drawing need the map.
@@ -210,7 +217,7 @@ export async function handleSearch(
     const session = createSearchSession({
       startC, endC, viaC, startQ, endQ, viaQ, demo, searchStart,
       midLat, midLng, destTz, tDate, sun, night, switzerland,
-      routes, shade, route, loop, stale,
+      routes, spots, shade, route, loop, stale,
     });
     session.showFirst();
 
@@ -247,6 +254,7 @@ export async function handleSearch(
       ...(role ? { field: role } : {}),
       ...(loop ? { loop } : {}),
       ...(viaQ ? { via: true } : {}),
+      ...(meet ? { meet: true } : {}),
       // The upstream's HTTP status (ORS 400 vs 404 vs 502), which `code`
       // folds together: seven ROUTE_FAILED in one session on 2026-12-19
       // could not be told apart from the logs, which drop /api/ queries.

@@ -1,6 +1,7 @@
 import { initAutocomplete } from '../lib/autocomplete.js';
 import { reverseGeocode } from '../lib/geocode.js';
 import { track } from '../lib/analytics.js';
+import { tr } from '../lib/i18n.js';
 import { map, mapLoaded, viewCenter } from './mapApi';
 import { state } from './state';
 import { el, input, button, type Role, type Autocomplete, type Place } from './dom';
@@ -29,6 +30,15 @@ function closeStop() {
   showStop(false);
 }
 
+// Two starts instead of a start and an end. The class drives what else changes:
+// no stop, no swap, no arrival pin (main.css), and the results' wording.
+export function setMeet(on: boolean) {
+  state.meet = on;
+  document.body.classList.toggle('meet', on);
+  el('wrap-end').querySelector('.input-label')!.textContent = tr(on ? 'label_end_meet' : 'label_end');
+  if (on) closeStop();
+}
+
 // Bias a lookup towards the other endpoint once resolved, else the map.
 export const searchAnchor = (other: Role) => ac[other].getPlace() ?? viewCenter();
 
@@ -36,7 +46,10 @@ export const searchAnchor = (other: Role) => ac[other].getPlace() ?? viewCenter(
 // has loaded, pinFilledFields pins it once it has.
 export function applyPlace(role: Role, place: Place, pinOptions?: { pan?: boolean }) {
   ac[role].setPlace(place);
-  if (role === 'via') showStop(true);
+  if (role === 'via') {
+    setMeet(false);
+    showStop(true);
+  }
   if (mapLoaded()) map.setPreviewPin(role, place, pinOptions);
   syncInputState();
 }
@@ -100,7 +113,7 @@ export function restoreStop(via: Place | null) {
   syncInputState();
 }
 
-function clearField(role: Role) {
+export function clearField(role: Role) {
   ac[role].clear();
   if (mapLoaded()) map.clearPreviewPin(role);
   syncInputState();
@@ -109,6 +122,7 @@ function clearField(role: Role) {
 
 // A loop ends where it starts: the end field says so, with a single pin.
 export function mirrorStart() {
+  setMeet(false);
   closeStop();
   ac.end.setState(ac.start.getState());
   if (mapLoaded()) map.clearPreviewPin('end');
@@ -186,6 +200,12 @@ export function initFields(
   });
   (['start', 'end'] as const).forEach(role => button(`clear-${role}`).addEventListener('click', () => clearField(role)));
   button('clear-via').addEventListener('click', () => removeStop(onStopChange));
+  button('meet-off').addEventListener('click', () => {
+    setMeet(false);
+    button('add-via').focus();
+    // A search under way would still bring the meeting: the new one replaces it.
+    if (state.shown || button('search-btn').disabled) onStopChange();
+  });
   button('add-via').addEventListener('click', () => {
     // As focusing any field does: first, since it closes this one.
     onFocus();

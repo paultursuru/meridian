@@ -24,6 +24,8 @@ const dot = kind === 'sunny' ? 'sun' : 'shade';
       <div class="ratio-seg ratio-seg-sun" id={`${kind}-sun-fill`} style="width:0%"></div>
     </div>
   </div>
+  <!-- The figures above are the meeting point's, not the walk's. -->
+  <div class="meet-ratio">{t.meet_ratio}</div>
   <div class="ratio-delta" id={`${kind}-delta`}></div>
   <div class="route-details">
     <div class="detail-stats">

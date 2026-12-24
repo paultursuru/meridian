@@ -1,4 +1,4 @@
-import { getLang } from '../lib/i18n.js';
+import { getLang, tr } from '../lib/i18n.js';
 import { placeShortName, summaryWhen } from '../lib/helpers.js';
 import { el, button } from './dom';
 
@@ -31,11 +31,12 @@ function setFolded(folded: boolean) {
 
 // The search on screen, rewritten at each scrubbed instant.
 export function updateFormSummary(
-  { start, via, end, date, time, today }: { start: string; via: string; end: string; date: string; time: string; today: string },
+  { start, via, end, meet, date, time, today }: { start: string; via: string; end: string; meet: boolean; date: string; time: string; today: string },
 ) {
   el('summary-start').textContent = placeShortName(start);
-  el('summary-via').textContent = placeShortName(via);
-  el('summary-stop').hidden = !via;
+  el('summary-via').textContent = meet ? tr('meet_spot') : placeShortName(via);
+  el('summary-stop').hidden = !via && !meet;
+  el('summary-to').textContent = ` ${tr(meet ? 'summary_and' : 'summary_to')} `;
   el('summary-end').textContent = placeShortName(end);
   el('summary-when').textContent = summaryWhen(date, time, today, getLang());
 }

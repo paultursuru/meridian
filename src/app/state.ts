@@ -18,6 +18,8 @@ export const state = {
   // another departure time search the loop again. Kept while a stop stands in
   // for the loop, which comes back when the stop goes.
   loop: null as number | null,
+  // The two fields are two people leaving to meet halfway (fields.ts setMeet).
+  meet: false,
   // The search entry under the app is ours, not a landed-on link: Back from
   // it stays in the app. Later searches replace it, so it holds until the URL
   // loses its search.

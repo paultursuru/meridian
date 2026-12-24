@@ -2,7 +2,7 @@ import L from 'leaflet';
 import leafletCss from 'leaflet/dist/leaflet.css?inline';
 import { collapseDrawer, bottomOverlayPx, leftOverlayPx, topOverlayPx, syncMapTop, mapInsetTopPx, SIDE_PANEL_MQ } from './ui.js';
 import { FIT_MAX_ZOOM, FIT_PADDING, clampFitPadding } from './mapFit.js';
-import { labelAnchors } from './routeLabels.js';
+import { LABEL_BOX, labelAnchors } from './routeLabels.js';
 import { shadeColor } from './shadeColor.js';
 import { tr } from './i18n.js';
 import { browserInitialView } from './initialView.js';
@@ -176,12 +176,26 @@ function placeLabels() {
     return [p.x, p.y];
   });
   const other = activeType === 'sunny' ? 'shady' : 'sunny';
+  if (drawn.sunny.spot) {
+    placeSpotLabels(other, zoom);
+    return;
+  }
   // The selected route's label gets first pick of the spots.
   const { a, b } = labelAnchors(px(drawn[activeType]), px(drawn[other]));
   for (const [type, i] of [[activeType, a], [other, b]]) {
     const [lng, lat] = drawn[type].geometry.coordinates[i];
     routeLabels[type].setLatLng([lat, lng]);
   }
+}
+
+// Meeting: each label hangs over its own spot. Where the two would overlap,
+// only the selected one shows.
+function placeSpotLabels(other, zoom) {
+  const at = type => _map.project(drawn[type].spot, zoom);
+  for (const type of [activeType, other]) routeLabels[type].setLatLng(drawn[type].spot);
+  const gap = at(activeType).subtract(at(other));
+  const hidden = Math.abs(gap.x) < LABEL_BOX[0] && Math.abs(gap.y) < LABEL_BOX[1];
+  routeLabels[other].getElement().style.display = hidden ? 'none' : '';
 }
 
 function clearRoutes() {
@@ -199,6 +213,10 @@ function drawRoutes() {
   const { sunny, shady } = drawn;
   const select = (type) => () =>
     window.dispatchEvent(new CustomEvent('route-select', { detail: { type } }));
+
+  // The spot follows the selected tab, so it is redrawn with the lines.
+  const { spot } = drawn[shady ? activeType : 'sunny'];
+  if (spot) routeLayers.push(L.marker([spot.lat, spot.lng], { icon: pinIcon('via'), keyboard: false }).addTo(_map));
 
   // Night, or ORS had one route: nothing to tell apart.
   if (!shady) {
@@ -403,8 +421,12 @@ function watchBasemapErrors(glLayer) {
   });
 }
 
+// The form's two places are two people's starts (fields.ts setMeet).
+const meetMode = () => document.body.classList.contains('meet');
+
 const pickLabel = (role) => {
-  if (role !== 'via') return role === 'start' ? 'map_pick_start' : 'map_pick_end';
+  if (role === 'start') return 'map_pick_start';
+  if (role === 'end') return meetMode() ? 'map_pick_end_meet' : 'map_pick_end';
   return drawn?.via || previewMarkers.via ? 'map_pick_via_move' : 'map_pick_via';
 };
 
@@ -420,7 +442,7 @@ function openPickPopup(e) {
   box.setAttribute('aria-label', tr('map_pick_label'));
 
   // A stop needs a trip to be added to.
-  const trip = drawn || (previewMarkers.start && previewMarkers.end);
+  const trip = !meetMode() && (drawn || (previewMarkers.start && previewMarkers.end));
   for (const role of trip ? ['start', 'end', 'via'] : ['start', 'end']) {
     const btn = L.DomUtil.create('button', 'pick-btn', box);
     btn.type = 'button';
@@ -565,6 +587,8 @@ export function setActiveRoute(type) {
 // scrubber tick or the vegetation pass redraws the same routes, and refitting
 // then undid whatever zoom or pan the user had made to look at a street.
 export function displayRoutes(startC, endC, sunny, shady, { fit = true, via = /** @type {{ lat: number, lng: number } | null} */ (null) } = {}) {
+  // Two people meeting: each route comes with its own spot.
+  const meet = !!sunny.spot;
   clearMap();
   drawn = { sunny, shady, via };
   drawRoutes();
@@ -578,7 +602,7 @@ export function displayRoutes(startC, endC, sunny, shady, { fit = true, via = /*
 
   if (fit) {
     // Nor do the two ends say how far a stop takes the walk.
-    fitWithChrome(loop || via
+    fitWithChrome(loop || via || meet
       ? L.latLngBounds([sunny, shady].flatMap(rt => (rt ? rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]) : [])))
       : L.latLngBounds([startC.lat, startC.lng], [endC.lat, endC.lng]));
   }

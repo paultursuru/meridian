@@ -103,6 +103,18 @@ function forestShadeAt(lat, lng, forests, shadowDirRad, altRad, deciduousLeafFra
   return 0;
 }
 
+// How shaded a spot is under a given sun, 0 to 1. Buildings take priority
+// (full shade); vegetation adds fractional shade if no building covers it.
+export function shadeAt(lat, lng, { azDeg, altDeg }, buildings, trees, deciduousLeafFrac, forests) {
+  if (altDeg <= 0) return 1;
+  const altRad       = altDeg * Math.PI / 180;
+  const shadowDirRad = ((azDeg + 180) % 360) * Math.PI / 180;
+  return buildingShadeAt(lat, lng, buildings, shadowDirRad, altRad) || Math.max(
+    treeShadeAt(lat, lng, trees, shadowDirRad, altRad, deciduousLeafFrac),
+    forestShadeAt(lat, lng, forests, shadowDirRad, altRad, deciduousLeafFrac),
+  );
+}
+
 // Fractions along each segment where shade is sampled (25%, 50%, 75%).
 const TEST_FRACTIONS = [0.25, 0.5, 0.75];
 
@@ -135,27 +147,19 @@ export function scoreRoute(rt, buildings, trees = [], sun, deciduousLeafFrac = 1
     const [lng2, lat2] = coords[i + 1];
     const segLen = haversine(lat1, lng1, lat2, lng2);
 
-    const { azDeg, altDeg } = sunAt((totalLen + segLen / 2) / speed);
+    const sunHere = sunAt((totalLen + segLen / 2) / speed);
     totalLen += segLen;
 
-    if (altDeg <= 0) {
+    if (sunHere.altDeg <= 0) {
       segShade.push({ i, shade: true });
       continue;
     }
-
-    const altRad       = altDeg * Math.PI / 180;
-    const shadowDirRad = ((azDeg + 180) % 360) * Math.PI / 180;
 
     let shadeSum = 0;
     for (const f of TEST_FRACTIONS) {
       const lat = lat1 + (lat2 - lat1) * f;
       const lng = lng1 + (lng2 - lng1) * f;
-      // Buildings take priority (full shade); vegetation adds fractional shade if no building covers the point
-      const bShade = buildingShadeAt(lat, lng, buildings, shadowDirRad, altRad);
-      shadeSum += bShade || Math.max(
-        treeShadeAt(lat, lng, trees, shadowDirRad, altRad, deciduousLeafFrac),
-        forestShadeAt(lat, lng, forests, shadowDirRad, altRad, deciduousLeafFrac),
-      );
+      shadeSum += shadeAt(lat, lng, sunHere, buildings, trees, deciduousLeafFrac, forests);
     }
 
     const shadeRatio = shadeSum / TEST_FRACTIONS.length;

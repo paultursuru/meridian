@@ -1,6 +1,8 @@
 ---
 import { translations, LANGS, langPath, type Lang } from '../../lib/i18n';
 import loopIcon from '../../icons/loop.svg?raw';
+import meetIcon from '../../icons/meet.svg?raw';
+import menuIcon from '../../icons/menu.svg?raw';
 
 const LOOP_MINUTES = [10, 20, 30];
 
@@ -21,17 +23,6 @@ const t = translations[lang];
     </a>
   </div>
   <div id="header-right">
-    <!-- A walk from here back to here (loopMenu.ts). -->
-    <div id="loop-picker">
-      <button id="loop-btn" type="button" aria-expanded="false" aria-controls="loop-menu">
-        <span class="loop-ico" aria-hidden="true" set:html={loopIcon} /><span class="loop-label">{t.loop_btn}</span>
-      </button>
-      <ul id="loop-menu" hidden>
-        {LOOP_MINUTES.map(min => (
-          <li><button type="button" data-minutes={min}>{t.loop_option.replace('{min}', String(min))}</button></li>
-        ))}
-      </ul>
-    </div>
     <!-- The other languages open to the left of the button, over the space
          between it and the logo (headerMenu.ts). -->
     <div id="lang-picker">
@@ -45,6 +36,20 @@ const t = translations[lang];
       </ul>
     </div>
     <button id="about-btn" aria-label={t.aria_about}>i</button>
+    <!-- What the form alone doesn't offer (actionsMenu.ts). -->
+    <div id="actions-picker">
+      <button id="actions-btn" type="button" aria-label={t.actions_menu} title={t.actions_menu} aria-expanded="false" aria-controls="actions-menu" set:html={menuIcon} />
+      <div id="actions-menu" hidden>
+        <p id="loop-title"><span class="menu-ico" aria-hidden="true" set:html={loopIcon} />{t.loop_btn}</p>
+        <ul id="loop-options" aria-labelledby="loop-title">
+          {LOOP_MINUTES.map(min => (
+            <li><button type="button" data-minutes={min}>{t.loop_option.replace('{min}', String(min))}</button></li>
+          ))}
+        </ul>
+        <hr />
+        <button id="meet-btn" type="button"><span class="menu-ico" aria-hidden="true" set:html={meetIcon} />{t.meet_btn}</button>
+      </div>
+    </div>
   </div>
 </div>
 <div id="install-banner">

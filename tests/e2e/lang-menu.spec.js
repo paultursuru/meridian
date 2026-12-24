@@ -43,7 +43,7 @@ test('Escape and a click elsewhere close it', async ({ page }) => {
 test('on a phone, the header buttons answer a 44px tap', async ({ page }) => {
   await page.setViewportSize(MOBILE);
   await page.goto('/');
-  for (const id of ['#loop-btn', '#lang-btn', '#about-btn']) {
+  for (const id of ['#lang-btn', '#about-btn', '#actions-btn']) {
     const misses = await page.locator(id).evaluate((el, size) => {
       const r = el.getBoundingClientRect();
       const cx = r.left + r.width / 2;
