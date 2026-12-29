@@ -225,6 +225,37 @@ test('a stop on a loop replaces its duration, which comes back without it', asyn
   expect(bodies).toHaveLength(5);
 });
 
+for (const width of [320, 390]) {
+  test(`the swap button moves beside the stop, on screen and for the keyboard, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const box = id => page.locator(id).boundingBox();
+    const middle = ({ y, height }) => y + height / 2;
+    const between = await box('#swap-btn');
+
+    await page.click('#add-via');
+    const [swap, stop, end] = [await box('#swap-btn'), await box('#inp-via'), await box('#inp-end')];
+    expect(swap.x).toBeGreaterThan(stop.x + stop.width);
+    expect(swap.x + swap.width).toBeCloseTo(end.x + end.width, 0);
+    expect(middle(swap)).toBeCloseTo(middle(stop), 0);
+
+    await page.fill('#inp-start', 'Gare');
+    await page.fill('#inp-end', 'Ouchy');
+    await page.fill('#inp-via', 'Parc');
+    for (const id of ['#clear-via', '#swap-btn', '#inp-end']) {
+      await page.keyboard.press('Tab');
+      await expect(page.locator(id)).toBeFocused();
+    }
+    await page.click('#swap-btn');
+    await expect(page.locator('#inp-start')).toHaveValue('Ouchy');
+    await expect(page.locator('#inp-via')).toHaveValue('Parc');
+    await expect(page.locator('#inp-end')).toHaveValue('Gare');
+
+    await page.click('#clear-via');
+    expect(await box('#swap-btn')).toEqual(between);
+  });
+}
+
 for (const lang of ['', 'de/', 'it/', 'rm/', 'en/']) {
   test(`the stop button clears the label and the swap button at 320px and on a wide screen on /${lang}`, async ({ page }) => {
     for (const width of [320, 1280]) {
