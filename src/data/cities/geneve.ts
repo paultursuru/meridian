@@ -97,14 +97,8 @@ export const geneve: CityPage = {
           q: 'Le parc des Bastions et la promenade de la Treille sont-ils au soleil en hiver ?',
           a: 'Le parc des Bastions ne reçoit qu\'environ 3 h 30 de soleil le 21 décembre. Juste au-dessus, la promenade de la Treille en reçoit plus de 4 h 30. Même au bord du lac, le Jardin anglais reste sous les 3 h : les immeubles du quai Général-Guisan lui coupent le soleil.',
         },
-        // Noël au Quai: remove this entry and the method's last but one sentence after 24 December 2026.
-        {
-          q: 'Le marché de Noël de Genève, Noël au Quai, est-il au soleil ?',
-          a: 'Oui, par ciel dégagé. Noël au Quai se tient du 19 novembre au 24 décembre 2026 sur le quai du Mont-Blanc. Le 21 décembre, la promenade y reçoit environ 7 h de soleil, de 9 h à 15 h 45. Comme il s\'agit du jour le plus court, c\'est le scénario le moins favorable pendant le marché. Estimation de MeridianWay, indépendante de l\'organisation de Noël au Quai : les nuages et les chalets ne sont pas pris en compte.',
-          link: { label: 'Programme et horaires de Noël au Quai', href: 'https://www.geneve.com/fr/evenements/noel-au-quai-7799477' },
-        },
       ],
-      method: 'Chiffres calculés les 29 octobre et 15 novembre 2026 par MeridianWay sur 142 km de rues du centre de Genève, de Cornavin à Plainpalais et des Pâquis aux Eaux-Vives. Le calcul est effectué toutes les 15 minutes le 21 décembre. La hauteur des bâtiments est estimée au-dessus de la rue grâce à swissBUILDINGS3D et swissALTI3D de swisstopo ; les crêtes sont prises en compte jusqu\'à 40 km, côté français, à partir de Copernicus. Les arbres viennent d\'OpenStreetMap et sont considérés sans leurs feuilles en hiver. Le soleil est compté à partir de 5° au-dessus de l\'horizon. Comme swisstopo représente parfois tout un îlot par sa partie la plus haute, les résultats penchent plutôt du côté de l\'ombre. La promenade du quai du Mont-Blanc, où se tient Noël au Quai, a été calculée le 15 novembre avec les mêmes réglages. Chiffres arrondis.',
+      method: 'Chiffres calculés le 29 octobre 2026 par MeridianWay sur 142 km de rues du centre de Genève, de Cornavin à Plainpalais et des Pâquis aux Eaux-Vives. Le calcul est effectué toutes les 15 minutes le 21 décembre. La hauteur des bâtiments est estimée au-dessus de la rue grâce à swissBUILDINGS3D et swissALTI3D de swisstopo ; les crêtes sont prises en compte jusqu\'à 40 km, côté français, à partir de Copernicus. Les arbres viennent d\'OpenStreetMap et sont considérés sans leurs feuilles en hiver. Le soleil est compté à partir de 5° au-dessus de l\'horizon. Comme swisstopo représente parfois tout un îlot par sa partie la plus haute, les résultats penchent plutôt du côté de l\'ombre. Chiffres arrondis.',
     },
   },
 };
