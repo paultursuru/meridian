@@ -5,8 +5,8 @@ import { el, button } from './dom';
 // On a phone, once a result is on screen, the form folds into a short
 // summary (start, stop and end, the time, "Modifier") and the map takes the room. A
 // tap on it opens the form in its place, and the arrow under the form folds it
-// back. CSS shows both under 601px only; on a wider screen these classes
-// change nothing.
+// back. CSS shows both under 900px, or in a low window; elsewhere these
+// classes change nothing.
 
 const panel = () => el('search-panel');
 const summary = () => button('form-summary');

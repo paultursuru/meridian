@@ -466,13 +466,13 @@ function openPickPopup(e) {
   // the map is impossible, because that click just opens another menu one
   // spot further along. Escape closes it too, but that is no help on a phone
   // and invisible everywhere else.
-  // Leaflet pans the menu into the map's box, which on phones runs under the
-  // header and the form: it pans it clear of them too.
+  // Leaflet pans the menu into the map's box, part of which is under the
+  // form: it pans it clear of that too.
   const popup = L.popup({
     className: 'pick-popup',
     closeButton: true,
     offset: [0, 4],
-    autoPanPaddingTopLeft: [5, mapInsetTopPx() + 5],
+    autoPanPaddingTopLeft: [leftOverlayPx() + 5, mapInsetTopPx() + 5],
   })
     .setLatLng(e.latlng)
     .setContent(box)

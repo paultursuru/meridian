@@ -94,8 +94,6 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
 #app-description-close:hover { color: #d8dbc8; background: rgba(240,242,160,0.08); }
 @media (max-width: 600px) {
   #header-logo { font-size: 1rem; }
-  /* The buttons' 44px tap squares side by side, with a pixel to spare. */
-  #header-right { gap: 14px; }
   #app-description-arrow { width: 24px; }
 }
 
@@ -227,12 +225,14 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
 /* ── Search panel ── */
 #search-panel {
   background: #0e120a;
-  padding: 2px calc(16px + var(--safe-right)) 8px calc(16px + var(--safe-left));
+  padding: 4px 12px 12px;
   display: flex;
   gap: 8px;
   align-items: flex-end;
   flex-wrap: wrap;
-  border-bottom: 1px solid rgba(240,242,160,0.13);
+  border: 1.5px solid rgba(240,242,160,0.2);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
   z-index: 999;
   flex-shrink: 0;
 }
@@ -241,7 +241,7 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
 
 /* The folded form (formSummary.ts): the search on screen, start over end
    with the map's pin colours, and the time over "Modifier". A tap opens the
-   form again. Phones only, see the mobile block. */
+   form again. Not on every screen, see the block that shows it. */
 #form-summary {
   display: none;
   flex: 1 1 100%;
@@ -413,9 +413,8 @@ body:not(.loop) #loop-options,
   font-size: 0.85rem;
   transition: transform 1s;
 }
-/* With a stop: beside its field, centred on it. :where() so that the
-   one-line layout still overrides it. */
-:where(#wrap-via:not([hidden])) + #swap-btn {
+/* With a stop: beside its field, centred on it. */
+#wrap-via:not([hidden]) + #swap-btn {
   position: relative;
   top: auto;
   right: auto;
@@ -494,6 +493,7 @@ body:not(.loop) #loop-options,
 /* It takes the whole field away, so it is there from the start. No locate
    button beside it. */
 #clear-via { display: flex; right: 6px; }
+#search-panel #inp-via { padding-right: 36px; }
 #search-panel input[type="date"],
 #search-panel input[type="time"] {
   padding: 8px 10px;
@@ -507,11 +507,12 @@ body:not(.loop) #loop-options,
 }
 
 /* ── The stroll's durations: each one launches the search ── */
-#loop-options { flex-shrink: 0; padding-bottom: 2px; }
+#loop-options { width: 100%; padding-bottom: 2px; }
 .loop-minutes { display: flex; gap: 8px; }
 .loop-minutes button {
   flex: 1;
-  padding: 8px 20px;
+  min-height: 44px;
+  padding: 8px 4px;
   background: #f0f2a0;
   color: #0e120a;
   border: 1px solid transparent;
@@ -526,9 +527,13 @@ body:not(.loop) #loop-options,
 .loop-minutes button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ── Departure control: split button ("leave now" + dropdown to schedule later) ── */
-.depart-row { position: relative; padding-bottom: 2px;}
+.depart-row { position: relative; width: 100%; padding-bottom: 2px; }
 .split-btn { display: flex; }
+/* 44px: the touch target size for the main action. #depart-toggle stretches
+   with it. */
 #search-btn {
+  flex: 1;
+  min-height: 44px;
   padding: 8px 20px;
   background: #f0f2a0;
   color: #0e120a;
@@ -564,9 +569,9 @@ body:not(.loop) #loop-options,
 .depart-overlays {
   position: absolute;
   top: calc(100% + 8px);
+  left: 0;
   right: 0;
   z-index: 1001;
-  width: 22rem;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -632,20 +637,6 @@ body:not(.loop) #loop-options,
   transition: background 0.2s;
 }
 #depart-confirm:hover { background: #e4e698; }
-
-/* ── Desktop: start/swap/end and departure control share one line ── */
-@media (min-width: 601px) {
-  .route-inputs {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 1 1 380px;
-  }
-  .input-wrap { flex: 1; min-width: 160px; }
-  #add-via { display: block; top: -4px; }
-  #swap-btn { position: static; align-self: auto; flex-shrink: 0; transform: rotate(90deg); margin: 18px 0 0; }
-  .depart-row { flex-shrink: 0; }
-}
 
 /* ── Map ── */
 #map { flex: 1; min-height: 160px; z-index: 1; position: relative; }
@@ -1744,25 +1735,13 @@ body:has(#results.expanded) #depart-advice { display: none; }
   border-top: 1px solid rgba(240,242,160,0.1);
 }
 
-/* ── Mobile ── */
-@media (max-width: 600px) {
-  .depart-row { width: 100%; }
-  .split-btn { width: 100%; }
-  #loop-options { width: 100%; }
+/* ── Mobile, and up to the side panel ── */
+@media (max-width: 899px) {
+  /* The buttons' 44px tap squares side by side, with a pixel to spare. */
+  #header-right { gap: 14px; }
   /* Under the form: at their usual height they would cover the durations. */
   .loop #status.on,
   .loop .toast { top: calc(var(--map-top, 204px) + 8px); }
-  .loop-minutes button { min-height: 44px; padding: 8px 4px; }
-  /* A result on screen: the form folds into its summary line, and opens
-     again in its place, with the arrow that folds it. */
-  #search-panel.folded #form-summary { display: grid; }
-  #search-panel.folded .route-inputs,
-  #search-panel.folded #loop-options,
-  #search-panel.folded .depart-row { display: none; }
-  #search-panel.has-summary:not(.folded) #form-fold { display: flex; }
-  /* 44px: the touch target size for the main action. #depart-toggle
-     stretches with it. */
-  #search-btn { flex: 1; min-height: 44px; }
   /* The form's icons keep their size; an invisible square answers a 44px
      tap around each (24px is the WCAG AA floor, 44px the comfortable size).
      The clear button moves left so its square and the locate one's sit side
@@ -1797,8 +1776,6 @@ body:has(#results.expanded) #depart-advice { display: none; }
      above it, and the tabs: its tap area reaches up to that edge and no
      further down than before. */
   #share-btn::before { inset: -8px -6px -4px; }
-  .depart-overlays { left: 0; right: 0; width: auto; }
-  #about-drawer { width: 100vw; }
 
   /* The map runs under the header and the search panel. The form floats over
      it as a block: around it the map shows, and takes the touches. ui.js
@@ -1809,13 +1786,18 @@ body:has(#results.expanded) #depart-advice { display: none; }
      before the script runs. The intro bubble would flash under the header. */
   :root { --map-inset-top: calc(249px + var(--safe-top)); }
   #install-banner { position: relative; z-index: 1000; }
-  #search-panel {
-    margin: 8px calc(12px + var(--safe-right)) 0 calc(12px + var(--safe-left));
-    padding: 4px 12px 12px;
-    border: 1.5px solid rgba(240,242,160,0.2);
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-  }
+  #search-panel { margin: 8px calc(12px + var(--safe-right)) 0 calc(12px + var(--safe-left)); }
+}
+
+/* Also beside the map, in a window too low for the form and the results. */
+@media (max-width: 899px), (max-height: 600px) {
+  /* A result on screen: the form folds into its summary line, and opens
+     again in its place, with the arrow that folds it. */
+  #search-panel.folded #form-summary { display: grid; }
+  #search-panel.folded .route-inputs,
+  #search-panel.folded #loop-options,
+  #search-panel.folded .depart-row { display: none; }
+  #search-panel.has-summary:not(.folded) #form-fold { display: flex; }
   /* Folded, the summary is the block: nothing of the panel around it. */
   #search-panel.folded {
     padding: 0;
@@ -1829,26 +1811,64 @@ body:has(#results.expanded) #depart-advice { display: none; }
   #search-panel.folded .depart-overlays { pointer-events: auto; }
 }
 
-/* ── Desktop: the results dock as a side panel ── */
+@media (max-width: 600px) {
+  #about-drawer { width: 100vw; }
+}
+
+/* ── Desktop: a column over the left of the map, the search then the results ── */
 @media (min-width: 900px) {
-  :root { --side-panel-w: 380px; }
+  /* --side-panel-w: how far the column reaches into the map. */
+  :root {
+    --side-panel-left: calc(12px + var(--safe-left));
+    --side-panel-w: calc(var(--side-panel-left) + 380px);
+  }
+
+  /* The form and the map share the last row. */
+  #app {
+    display: grid;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  #header { grid-row: 1; }
+  #install-banner { grid-row: 2; }
+  #map, #search-panel { grid-area: 3 / 1; }
+  #search-panel {
+    place-self: start;
+    width: 380px;
+    margin: 12px 0 0 var(--side-panel-left);
+  }
+  /* In the form's flow: the results move down rather than cover them, or be
+     covered. */
+  .depart-overlays { position: static; }
+  .depart-overlays > * { margin-top: 8px; }
+
+  /* Centred in the part of the map left in view. */
+  #app-description {
+    left: calc(50% + var(--side-panel-w) / 2);
+    width: calc(100% - var(--side-panel-w) - 32px);
+  }
+  #app-description-arrow svg { transform: rotate(-90deg); }
+  #map-splash { padding-left: var(--side-panel-w); }
+  #status,
+  .toast { left: calc(50% + var(--side-panel-w) / 2); }
+  .toast { max-width: min(420px, calc(100vw - var(--side-panel-w) - 32px)); }
 
   /* The credits are back in the map's corner (map.js placeCredits). */
   #map-credits { display: none; }
   #map .leaflet-bottom { margin-bottom: var(--safe-bottom); }
 
   #results {
-    top: var(--map-top, 96px);
+    top: calc(var(--map-top, 253px) + 8px);
+    bottom: calc(12px + var(--safe-bottom));
+    left: var(--side-panel-left);
     right: auto;
-    width: var(--side-panel-w);
+    width: 380px;
     max-height: none;
-    border-radius: 0;
-    border-top: none;
-    border-right: 1px solid rgba(240,242,160,0.13);
-    box-shadow: 4px 0 24px rgba(0,0,0,0.4);
-    padding-bottom: calc(58px + var(--safe-bottom));
+    border: 1.5px solid rgba(240,242,160,0.2);
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    padding-bottom: 58px;
     overflow-y: auto;
-    transform: translateX(-100%);
+    transform: translateX(calc(-1 * var(--side-panel-w)));
     display: flex;
     flex-direction: column;
   }
@@ -1856,17 +1876,18 @@ body:has(#results.expanded) #depart-advice { display: none; }
   #results.on,
   #results.expanded,
   #results.night.on { transform: none; }
-  #results.collapsed { transform: translateX(-100%); visibility: hidden; transition-delay: 0s, 0.32s; }
+  #results.collapsed { transform: translateX(calc(-1 * var(--side-panel-w))); visibility: hidden; transition-delay: 0s, 0.32s; }
 
-  #drawer-handle { min-height: 46px; padding: 0; cursor: default; pointer-events: none; }
+  #drawer-handle { min-height: 40px; padding: 0; cursor: default; pointer-events: none; }
   #drawer-bar { display: none; }
-  #results .route-details { display: block; }
+  /* Tight enough for both cards to fit in a window 800px high. */
+  #results .route-details { display: block; padding-bottom: 0; }
 
   #tabs { display: none; }
   .tab-pane {
     display: block;
     cursor: pointer;
-    margin: 10px 12px;
+    margin: 0 12px 8px;
     padding: 14px;
     background: #12170e;
     border: 1px solid rgba(240,242,160,0.09);
@@ -1937,15 +1958,16 @@ body:has(#results.expanded) #depart-advice { display: none; }
   }
 
   #time-scrubber {
-    left: 0;
+    /* Inside the results' own border. */
+    left: calc(var(--side-panel-left) + 1.5px);
     right: auto;
-    bottom: 0;
-    width: var(--side-panel-w);
-    padding: 10px calc(14px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(14px + var(--safe-left));
+    bottom: calc(13.5px + var(--safe-bottom));
+    width: 377px;
+    padding: 10px 14px;
     background: #0e120a;
     border: none;
     border-top: 1px solid rgba(240,242,160,0.13);
-    border-radius: 0;
+    border-radius: 0 0 6.5px 6.5px;
     box-shadow: 0 -4px 16px rgba(0,0,0,0.4);
     z-index: 2001;
   }
@@ -1956,12 +1978,11 @@ body:has(#results.expanded) #depart-advice { display: none; }
   body:has(#results.expanded) #depart-advice { display: block; }
   #depart-advice-go,
   #depart-advice-text { width: 100%; box-shadow: none; }
-  body:has(#depart-advice > :not([hidden])) #results { padding-bottom: calc(112px + var(--safe-bottom)); }
-  #time-scrubber.panel-collapsed { transform: translateX(-100%); }
+  body:has(#depart-advice > :not([hidden])) #results { padding-bottom: 112px; }
+  #time-scrubber.panel-collapsed { transform: translateX(calc(-1 * var(--side-panel-w))); }
   #time-scrubber { transition: transform 0.32s cubic-bezier(0.4,0,0.2,1); }
 
-  .leaflet-top.leaflet-left { transition: margin-left 0.32s cubic-bezier(0.4,0,0.2,1); }
-  body:has(#results.on:not(.collapsed)) .leaflet-top.leaflet-left { margin-left: var(--side-panel-w); }
+  .leaflet-top.leaflet-left { margin-left: var(--side-panel-w); }
 
   #panel-toggle {
     display: flex;
@@ -1969,7 +1990,7 @@ body:has(#results.expanded) #depart-advice { display: none; }
     justify-content: center;
     position: fixed;
     left: var(--side-panel-w);
-    top: var(--map-top, 96px);
+    top: var(--map-top, 253px);
     bottom: 0;
     margin: auto 0;
     width: 22px;
