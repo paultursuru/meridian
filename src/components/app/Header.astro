@@ -1,10 +1,9 @@
 ---
 import { translations, LANGS, langPath, type Lang } from '../../lib/i18n';
+import routeIcon from '../../icons/route.svg?raw';
 import loopIcon from '../../icons/loop.svg?raw';
 import meetIcon from '../../icons/meet.svg?raw';
 import menuIcon from '../../icons/menu.svg?raw';
-
-const LOOP_MINUTES = [10, 20, 30];
 
 interface Props {
   lang: Lang;
@@ -12,6 +11,11 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = translations[lang];
+const modes = [
+  { mode: 'route', icon: routeIcon, label: t.route_btn },
+  { mode: 'loop', icon: loopIcon, label: t.loop_btn },
+  { mode: 'meet', icon: meetIcon, label: t.meet_btn },
+];
 ---
 <!-- The page's heading says what the app does; the wordmark is just a link.
      Outside #header, which markDon strips from the .md copies. -->
@@ -36,18 +40,13 @@ const t = translations[lang];
       </ul>
     </div>
     <button id="about-btn" aria-label={t.aria_about}>i</button>
-    <!-- What the form alone doesn't offer (actionsMenu.ts). -->
+    <!-- Which form the panel shows (actionsMenu.ts). -->
     <div id="actions-picker">
       <button id="actions-btn" type="button" aria-label={t.actions_menu} title={t.actions_menu} aria-expanded="false" aria-controls="actions-menu" set:html={menuIcon} />
       <div id="actions-menu" hidden>
-        <p id="loop-title"><span class="menu-ico" aria-hidden="true" set:html={loopIcon} />{t.loop_btn}</p>
-        <ul id="loop-options" aria-labelledby="loop-title">
-          {LOOP_MINUTES.map(min => (
-            <li><button type="button" data-minutes={min}>{t.loop_option.replace('{min}', String(min))}</button></li>
-          ))}
-        </ul>
-        <hr />
-        <button id="meet-btn" type="button"><span class="menu-ico" aria-hidden="true" set:html={meetIcon} />{t.meet_btn}</button>
+        {modes.map(({ mode, icon, label }) => (
+          <button type="button" data-mode={mode} aria-current={mode === 'route' ? 'true' : undefined}><span class="menu-ico" aria-hidden="true" set:html={icon} />{label}</button>
+        ))}
       </div>
     </div>
   </div>

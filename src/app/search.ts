@@ -17,7 +17,7 @@ import { track } from '../lib/analytics.js';
 import { map, mapLoaded, mapReady } from './mapApi';
 import { el, input, button } from './dom';
 import { state, urlHasSearch } from './state';
-import { field, searchAnchor } from './fields';
+import { field, searchAnchor, setMode, mirrorStart } from './fields';
 import { closeDepartPopover } from './departure';
 import { hideAppDescription, showOnboardingNote } from './intro';
 import { createSearchSession, type ShadeData } from './searchSession';
@@ -31,10 +31,14 @@ function noRouteError(): CodedError {
   return err;
 }
 
+// What to say when a place is missing.
+const NEEDS = { route: 'alert_empty', loop: 'loop_needs_start', meet: 'meet_needs_two' } as const;
+
 export function setSearchBusy(busy: boolean) {
   button('search-btn').disabled = busy;
   button('depart-toggle').disabled = busy;
   button('depart-confirm').disabled = busy;
+  for (const choice of el('loop-options').querySelectorAll('button')) choice.disabled = busy;
 }
 
 // One listener; each night search rebuilds its target.
@@ -95,6 +99,14 @@ export async function handleSearch(
 ) {
   const searchStart = performance.now();
   const startQ = input('inp-start').value.trim();
+  if (state.mode === 'loop') {
+    if (startQ && !askedLoop && !state.loop) {
+      // Enter in the start field: how long is still to be said.
+      el('loop-options').querySelector('button')!.focus();
+      return;
+    }
+    mirrorStart();
+  }
   const endQ   = input('inp-end').value.trim();
   // Empty without a stop: closing its field empties it.
   const viaQ   = input('inp-via').value.trim();
@@ -106,7 +118,7 @@ export async function handleSearch(
     // Otherwise the toast stacks on the intro bubble, which already says
     // to fill the fields.
     hideAppDescription();
-    showToast(tr(state.meet ? 'meet_needs_two' : 'alert_empty'));
+    showToast(tr(NEEDS[state.mode]));
     input(startQ ? 'inp-end' : 'inp-start').focus();
     return;
   }
@@ -118,8 +130,10 @@ export async function handleSearch(
   const sameLoop = askedLoop ?? (startQ === endQ ? state.loop : null);
   state.loop = sameLoop;
   // Through a stop, the walk is as long as the stop makes it.
-  const loop = viaQ || state.meet ? null : sameLoop;
-  const { meet } = state;
+  const meet = state.mode === 'meet';
+  const loop = viaQ || meet ? null : sameLoop;
+  // The stop that stood in for the loop is gone: back to the stroll's form.
+  if (loop) setMode('loop');
   // From the empty app, showFirst pushes an entry and sets this. Over a
   // search, the entry stays that search's: pushed by us, or the link's.
   if (!urlHasSearch()) state.searchEntryPushed = false;

@@ -421,8 +421,10 @@ function watchBasemapErrors(glLayer) {
   });
 }
 
-// The form's two places are two people's starts (fields.ts setMeet).
+// The form's two places are two people's starts, or a stroll has only one
+// (fields.ts setMode).
 const meetMode = () => document.body.classList.contains('meet');
+const loopMode = () => document.body.classList.contains('loop');
 
 const pickLabel = (role) => {
   if (role === 'start') return 'map_pick_start';
@@ -443,7 +445,8 @@ function openPickPopup(e) {
 
   // A stop needs a trip to be added to.
   const trip = !meetMode() && (drawn || (previewMarkers.start && previewMarkers.end));
-  for (const role of trip ? ['start', 'end', 'via'] : ['start', 'end']) {
+  const roles = ['start', ...(loopMode() ? [] : ['end']), ...(trip ? ['via'] : [])];
+  for (const role of roles) {
     const btn = L.DomUtil.create('button', 'pick-btn', box);
     btn.type = 'button';
     btn.dataset.role = role;
