@@ -4,7 +4,7 @@ import { test, expect } from './fixtures';
 // content pages: the same links in the same order, the page you're on named
 // rather than linked, and llms.txt kept apart from the human pages.
 
-const FR_LINKS = ['À propos', 'Confidentialité', 'Comment ça marche ?', 'Lausanne en hiver', 'Genève en hiver', 'Ski au soleil'];
+const FR_LINKS = ['À propos', 'Confidentialité', 'Comment ça marche ?', 'Lausanne en hiver', 'Genève en hiver', 'Ski au soleil', 'Nouveautés'];
 
 const items = footer => footer.locator('ul > li').allTextContents();
 
@@ -15,6 +15,7 @@ for (const [path, current] of [
   ['/lausanne/', 'Lausanne en hiver'],
   ['/geneve/', 'Genève en hiver'],
   ['/ski/', 'Ski au soleil'],
+  ['/nouveautes/', 'Nouveautés'],
 ]) {
   test(`${path} shows the shared footer, naming itself instead of linking to itself`, async ({ page }) => {
     await page.goto(path);
