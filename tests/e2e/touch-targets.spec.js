@@ -1,8 +1,8 @@
 import { test, expect } from './fixtures';
 
 // On a phone, the form's controls take a 44px tap, the comfortable size; the
-// swap button, squeezed between the two fields, keeps at least the 24px WCAG
-// AA floor. The icon may stay smaller: what counts is the area that answers
+// swap button, squeezed between the two fields when there is no stop, keeps at
+// least the 24px WCAG AA floor. The icon may stay smaller: what counts is the area that answers
 // the tap, so the check probes points around the control's centre instead of
 // reading its box.
 
@@ -75,6 +75,16 @@ test('the swap button is 44px wide and leaves taps on the fields to them', async
     expect(await at(x + width / 2 + dx, end.y + 3)).toBe('inp-end');
   }
 });
+
+for (const width of [320, 390]) {
+  test(`beside a stop, the swap button takes a 44px tap at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.click('#add-via');
+    for (const id of ['#swap-btn', '#clear-via', '#geo-start', '#geo-end']) {
+      expect(await hitArea(page.locator(id)), id).toEqual([]);
+    }
+  });
+}
 
 test('the bubbles close with a 44px tap', async ({ page }) => {
   expect(await hitArea(page.locator('#app-description-close'))).toEqual([]);

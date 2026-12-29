@@ -36,9 +36,9 @@ const noteArrowIcon = arrowIcon.replaceAll('meridianArrowGradient', 'meridianArr
   </button>
   <div class="route-inputs">
     <PlaceInput lang={lang} role="start" />
-    <button id="swap-btn" type="button" title={t.swap_btn_title} aria-label={t.swap_btn_title}><span class="swap-ico">⇅</span></button>
     <!-- Hidden until a stop is asked for (fields.ts). -->
     <PlaceInput lang={lang} role="via" />
+    <button id="swap-btn" type="button" title={t.swap_btn_title} aria-label={t.swap_btn_title}><span class="swap-ico">⇅</span></button>
     <PlaceInput lang={lang} role="end" />
   </div>
   <!-- The stroll's form: these in place of the end and the departure (loopForm.ts). -->

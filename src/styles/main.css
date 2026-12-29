@@ -345,18 +345,22 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
   outline: 2px solid rgba(240,242,160,0.7);
   outline-offset: 0;
 }
+/* Fields stacked, the swap button between the start and the end. The second
+   column is its place beside the stop. The row gap leaves room for #add-via's
+   24px, clear of the 44px squares of the icons above and below it. */
 .route-inputs {
   flex: 1 1 100%;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 8px;
 }
 .input-wrap {
-  flex: 1;
-  min-width: 160px;
+  grid-column: 1 / -1;
+  min-width: 0;
   position: relative;
 }
+#wrap-via { grid-column: 1; }
 .input-label {
   font-size: 0.75rem;
   color: #d8dbc8;
@@ -367,8 +371,10 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
 #add-via {
   position: absolute;
   right: 0;
-  top: -4px;
-  min-height: 24px;
+  top: -9.5px;
+  display: flex;
+  align-items: flex-end;
+  height: 24px;
   padding: 0 4px;
   border: none;
   border-radius: 4px;
@@ -393,7 +399,7 @@ body:not(.loop) #loop-options,
 #swap-btn {
   position: absolute;
   right: calc(50% - 15px);
-  top: 54px;
+  top: 57px;
   z-index: 2;
   width: 30px; height: 30px;
   border-radius: 50%;
@@ -406,6 +412,15 @@ body:not(.loop) #loop-options,
   justify-content: center;
   font-size: 0.85rem;
   transition: transform 1s;
+}
+/* With a stop: beside its field, centred on it. :where() so that the
+   one-line layout still overrides it. */
+:where(#wrap-via:not([hidden])) + #swap-btn {
+  position: relative;
+  top: auto;
+  right: auto;
+  align-self: end;
+  margin-bottom: 3px;
 }
 #swap-btn:hover  { background: #2a3320; }
 #swap-btn:active { transform: scale(0.88);  }
@@ -621,12 +636,14 @@ body:not(.loop) #loop-options,
 /* ── Desktop: start/swap/end and departure control share one line ── */
 @media (min-width: 601px) {
   .route-inputs {
-    flex-direction: row;
+    display: flex;
     align-items: center;
+    gap: 8px;
     flex: 1 1 380px;
   }
-  .input-wrap { min-width: 160px; }
-  #swap-btn { position: static; flex-shrink: 0; transform: rotate(90deg); margin-top: 18px;   top: 24px;  }
+  .input-wrap { flex: 1; min-width: 160px; }
+  #add-via { display: block; top: -4px; }
+  #swap-btn { position: static; align-self: auto; flex-shrink: 0; transform: rotate(90deg); margin: 18px 0 0; }
   .depart-row { flex-shrink: 0; }
 }
 
@@ -1729,21 +1746,6 @@ body:has(#results.expanded) #depart-advice { display: none; }
 
 /* ── Mobile ── */
 @media (max-width: 600px) {
-  .input-wrap {
-    flex: 0 0 100%;
-    min-width: 0;
-  }
-  /* Room between two fields for #add-via's 24px, clear of the 44px squares of
-     the icons above and below it. */
-  .route-inputs { gap: 14px; }
-  #swap-btn { top: 57px; }
-  #add-via {
-    gap: 5px;
-    top: -9.5px;
-    height: 24px;
-    display: flex;
-    align-items: flex-end;
-  }
   .depart-row { width: 100%; }
   .split-btn { width: 100%; }
   #loop-options { width: 100%; }
@@ -1766,6 +1768,7 @@ body:has(#results.expanded) #depart-advice { display: none; }
      The clear button moves left so its square and the locate one's sit side
      by side, and the text stops before both. */
   #search-panel input[type="text"] { padding-right: 90px; }
+  #search-panel #inp-via { padding-right: 52px; }
   .clear-btn { right: 54px; }
   #clear-via { right: 15px; }
   #lang-btn,
@@ -1789,7 +1792,7 @@ body:has(#results.expanded) #depart-advice { display: none; }
   }
   /* Between the two fields there is no room for 44px of height: the swap
      button widens only, and taps on the fields stay with the fields. */
-  #swap-btn::after { height: 100%; }
+  #wrap-via[hidden] + #swap-btn::after { height: 100%; }
   /* The share pill sits between the drawer's top edge, which clips anything
      above it, and the tabs: its tap area reaches up to that edge and no
      further down than before. */
