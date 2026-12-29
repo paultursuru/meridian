@@ -6,8 +6,9 @@ import { setStatus, showToast } from '../lib/ui.js';
 import { tr } from '../lib/i18n.js';
 import { track } from '../lib/analytics.js';
 import { map } from './mapApi';
-import { button, type Role } from './dom';
-import { applyPlace } from './fields';
+import { state } from './state';
+import { button, input, type Role } from './dom';
+import { applyPlace, field } from './fields';
 
 function handleGeoError(err: unknown, source: 'field' | 'locate') {
   const { toast, code } = geoError(err);
@@ -45,6 +46,11 @@ export function initGeoButtons({ onPlaceChange }: { onPlaceChange: PlaceChange }
   button('geo-end').addEventListener('click',   () => fillFromGeo('end', onPlaceChange));
 }
 
+// The start came from the last position saved, which has no date: good enough
+// to edit in the trip's form, not to leave on a stroll from.
+let lastKnownStart: ReturnType<ReturnType<typeof field>['getPlace']> = null;
+export const isLastKnownStart = () => !!lastKnownStart && field('start').getPlace() === lastKnownStart;
+
 // Standalone only, so a permission prompt is expected. Silent on failure:
 // nothing was asked for this session.
 export async function prefillFromRelaunch(): Promise<boolean> {
@@ -52,8 +58,9 @@ export async function prefillFromRelaunch(): Promise<boolean> {
     const pos = await getPosition(8000);
     const lat = pos.coords.latitude, lng = pos.coords.longitude;
     const { short: label, countryCode } = await reverseGeocode(lat, lng);
-    applyPlace('start', { lat, lng, label, countryCode });
     saveLastPosition(lat, lng);
+    // Given meanwhile: the user's own start stays.
+    if (!input('inp-start').value.trim()) applyPlace('start', { lat, lng, label, countryCode });
     return true;
   } catch {
     // Denied, timed out or reverse geocode failed: try the last known fix.
@@ -61,7 +68,10 @@ export async function prefillFromRelaunch(): Promise<boolean> {
     if (!cached) return false;
     try {
       const { short: label, countryCode } = await reverseGeocode(cached.lat, cached.lng);
+      if (input('inp-start').value.trim()) return true;
+      if (state.mode === 'loop') return false;
       applyPlace('start', { lat: cached.lat, lng: cached.lng, label, countryCode });
+      lastKnownStart = field('start').getPlace();
       return true;
     } catch {
       return false;

@@ -3,7 +3,7 @@ import { reverseGeocode } from '../lib/geocode.js';
 import { track } from '../lib/analytics.js';
 import { tr } from '../lib/i18n.js';
 import { map, mapLoaded, viewCenter } from './mapApi';
-import { state } from './state';
+import { state, type Mode } from './state';
 import { el, input, button, type Role, type Autocomplete, type Place } from './dom';
 
 const ac = {} as Record<Role, Autocomplete>;
@@ -30,13 +30,19 @@ function closeStop() {
   showStop(false);
 }
 
-// Two starts instead of a start and an end. The class drives what else changes:
-// no stop, no swap, no arrival pin (main.css), and the results' wording.
-export function setMeet(on: boolean) {
-  state.meet = on;
-  document.body.classList.toggle('meet', on);
-  el('wrap-end').querySelector('.input-label')!.textContent = tr(on ? 'label_end_meet' : 'label_end');
-  if (on) closeStop();
+// Which form the panel shows. The body's class drives what changes with it
+// (main.css): a meeting has two starts, no stop, no swap, no arrival pin; a
+// stroll has a start and its durations. The end field is left as it is.
+export function setMode(mode: Mode) {
+  state.mode = mode;
+  document.body.classList.toggle('meet', mode === 'meet');
+  document.body.classList.toggle('loop', mode === 'loop');
+  el('wrap-end').querySelector('.input-label')!.textContent = tr(mode === 'meet' ? 'label_end_meet' : 'label_end');
+  for (const choice of el('actions-menu').querySelectorAll<HTMLElement>('[data-mode]')) {
+    if (choice.dataset.mode === mode) choice.setAttribute('aria-current', 'true');
+    else choice.removeAttribute('aria-current');
+  }
+  if (mode !== 'route') closeStop();
 }
 
 // Bias a lookup towards the other endpoint once resolved, else the map.
@@ -47,7 +53,7 @@ export const searchAnchor = (other: Role) => ac[other].getPlace() ?? viewCenter(
 export function applyPlace(role: Role, place: Place, pinOptions?: { pan?: boolean }) {
   ac[role].setPlace(place);
   if (role === 'via') {
-    setMeet(false);
+    setMode('route');
     showStop(true);
   }
   if (mapLoaded()) map.setPreviewPin(role, place, pinOptions);
@@ -113,17 +119,16 @@ export function restoreStop(via: Place | null) {
   syncInputState();
 }
 
-export function clearField(role: Role) {
+export function emptyField(role: 'start' | 'end') {
   ac[role].clear();
+  // A reverse geocode still running for a map pick must not refill it.
+  pickToken[role]++;
   if (mapLoaded()) map.clearPreviewPin(role);
   syncInputState();
-  input(`inp-${role}`).focus();
 }
 
-// A loop ends where it starts: the end field says so, with a single pin.
+// A loop ends where it starts: the end field, hidden, says so to the search.
 export function mirrorStart() {
-  setMeet(false);
-  closeStop();
   ac.end.setState(ac.start.getState());
   if (mapLoaded()) map.clearPreviewPin('end');
   syncInputState();
@@ -198,14 +203,11 @@ export function initFields(
     onPlaceChange({ keepOther: false });
     fillFromMap(role, lat, lng);
   });
-  (['start', 'end'] as const).forEach(role => button(`clear-${role}`).addEventListener('click', () => clearField(role)));
+  (['start', 'end'] as const).forEach(role => button(`clear-${role}`).addEventListener('click', () => {
+    emptyField(role);
+    input(`inp-${role}`).focus();
+  }));
   button('clear-via').addEventListener('click', () => removeStop(onStopChange));
-  button('meet-off').addEventListener('click', () => {
-    setMeet(false);
-    button('add-via').focus();
-    // A search under way would still bring the meeting: the new one replaces it.
-    if (state.shown || button('search-btn').disabled) onStopChange();
-  });
   button('add-via').addEventListener('click', () => {
     // As focusing any field does: first, since it closes this one.
     onFocus();
@@ -217,7 +219,10 @@ export function initFields(
   // when Enter picks a highlighted suggestion. While a search runs, Enter is
   // as inert as the button it stands for.
   ROLES.forEach(role => input(`inp-${role}`).addEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.key === 'Enter' && !button('search-btn').disabled) onSubmit();
+    if (e.key !== 'Enter' || button('search-btn').disabled) return;
+    // onSubmit may focus a button, which this same key would then press.
+    e.preventDefault();
+    onSubmit();
   }));
   ROLES.forEach(role => input(`inp-${role}`).addEventListener('focus', onFocus));
 }

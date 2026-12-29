@@ -364,8 +364,7 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
   padding-left: 4px;
 }
 /* On the end field's label line, which is empty past its word. */
-#add-via,
-#meet-off {
+#add-via {
   position: absolute;
   right: 0;
   top: -4px;
@@ -379,12 +378,14 @@ body { height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: non
   font-size: 0.75rem;
   cursor: pointer;
 }
-#add-via:hover,
-#meet-off:hover { background: rgba(240,242,160,0.08); }
-#add-via:focus-visible,
-#meet-off:focus-visible { outline: 2px solid rgba(240,242,160,0.7); }
-/* Two people meeting (fields.ts setMeet): neither a stop nor a direction. */
-body:not(.meet) #meet-off,
+#add-via:hover { background: rgba(240,242,160,0.08); }
+#add-via:focus-visible { outline: 2px solid rgba(240,242,160,0.7); }
+/* Two people meeting (fields.ts setMode): neither a stop nor a direction.
+   A stroll: a start and its durations, and it leaves now. */
+.loop #wrap-end,
+.loop #swap-btn,
+.loop .depart-row,
+body:not(.loop) #loop-options,
 .meet #add-via,
 .meet #swap-btn,
 #add-via[hidden],
@@ -489,6 +490,25 @@ body:not(.meet) #meet-off,
   color: #d8dbc8;
   color-scheme: dark;
 }
+
+/* ── The stroll's durations: each one launches the search ── */
+#loop-options { flex-shrink: 0; padding-bottom: 2px; }
+.loop-minutes { display: flex; gap: 8px; }
+.loop-minutes button {
+  flex: 1;
+  padding: 8px 20px;
+  background: #f0f2a0;
+  color: #0e120a;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+  white-space: nowrap;
+}
+.loop-minutes button:hover { background: #e4e698; }
+.loop-minutes button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ── Departure control: split button ("leave now" + dropdown to schedule later) ── */
 .depart-row { position: relative; padding-bottom: 2px;}
@@ -1518,7 +1538,7 @@ body:has(#results.expanded) #depart-advice { display: none; }
 #actions-btn:hover,
 #actions-btn[aria-expanded="true"] { border-color: #f0f2a0; color: #f0f2a0; }
 
-/* What the form alone doesn't offer, in a menu at the end of the header. */
+/* Which form the panel shows, in a menu at the end of the header. */
 #actions-picker { position: relative; display: flex; }
 /* Over the form and the intro bubble while the menu is open. */
 #header:has(#actions-btn[aria-expanded="true"]) { z-index: 1400; }
@@ -1533,17 +1553,6 @@ body:has(#results.expanded) #depart-advice { display: none; }
   box-shadow: 0 2px 10px rgba(0,0,0,0.3);
 }
 #actions-menu[hidden] { display: none; }
-#loop-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 14px 4px;
-  color: #f0f2a0;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-#loop-options { margin: 0; padding: 0; list-style: none; }
 .menu-ico { display: flex; flex-shrink: 0; }
 #actions-menu button {
   display: flex;
@@ -1561,10 +1570,8 @@ body:has(#results.expanded) #depart-advice { display: none; }
   white-space: nowrap;
   cursor: pointer;
 }
-/* Under the title's words, past its icon. */
-#loop-options button { padding-left: 38px; }
-#actions-menu #meet-btn { color: #f0f2a0; font-weight: 700; }
-#actions-menu hr { margin: 4px 14px; border: none; border-top: 1px solid rgba(240,242,160,0.13); }
+/* The form on screen. */
+#actions-menu button[aria-current] { color: #f0f2a0; font-weight: 700; }
 #actions-menu button:hover { background: rgba(240,242,160,0.1); color: #f0f2a0; }
 
 /* The other languages, in a row to the left of the button. On a narrow
@@ -1730,8 +1737,7 @@ body:has(#results.expanded) #depart-advice { display: none; }
      the icons above and below it. */
   .route-inputs { gap: 14px; }
   #swap-btn { top: 57px; }
-  #add-via,
-  .meet #meet-off {
+  #add-via {
     gap: 5px;
     top: -9.5px;
     height: 24px;
@@ -1740,10 +1746,16 @@ body:has(#results.expanded) #depart-advice { display: none; }
   }
   .depart-row { width: 100%; }
   .split-btn { width: 100%; }
+  #loop-options { width: 100%; }
+  /* Under the form: at their usual height they would cover the durations. */
+  .loop #status.on,
+  .loop .toast { top: calc(var(--map-top, 204px) + 8px); }
+  .loop-minutes button { min-height: 44px; padding: 8px 4px; }
   /* A result on screen: the form folds into its summary line, and opens
      again in its place, with the arrow that folds it. */
   #search-panel.folded #form-summary { display: grid; }
   #search-panel.folded .route-inputs,
+  #search-panel.folded #loop-options,
   #search-panel.folded .depart-row { display: none; }
   #search-panel.has-summary:not(.folded) #form-fold { display: flex; }
   /* 44px: the touch target size for the main action. #depart-toggle

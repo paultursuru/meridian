@@ -54,10 +54,11 @@ async function open(page, url) {
   await loaded(page);
   return mocks;
 }
-async function chooseMeet(page) {
+async function choose(page, mode) {
   await page.click('#actions-btn');
-  await page.click('#meet-btn');
+  await page.click(`#actions-menu [data-mode="${mode}"]`);
 }
+const otherStart = page => page.getByLabel('Autre départ');
 const spotPin = page => page.locator('#map .map-pin.via');
 const isMeeting = page => expect(page).toHaveURL(/[?&]meet=1/, { timeout: 20_000 });
 
@@ -87,10 +88,10 @@ test('scrubbing keeps one spot and the link', async ({ page }) => {
   await expect(spotPin(page)).toHaveCount(1);
 });
 
-test('from the menu, the trip on screen becomes a meeting, and the chip takes it back', async ({ page }) => {
+test('from the menu, the trip on screen becomes a meeting, and the menu takes it back', async ({ page }) => {
   const { bodies } = await open(page, `${TRIP}&via=46.521,6.637&viaq=Parc`);
   bodies.length = 0;
-  await chooseMeet(page);
+  await choose(page, 'meet');
   await isMeeting(page);
   await loaded(page);
   await expect(page).not.toHaveURL(/via=/);
@@ -101,7 +102,7 @@ test('from the menu, the trip on screen becomes a meeting, and the chip takes it
   await expect(page.getByLabel('Autre départ')).toHaveValue('Ouchy');
   await expect(page.locator('#add-via')).toBeHidden();
   await expect(page.locator('#swap-btn')).toBeHidden();
-  await page.click('#meet-off');
+  await choose(page, 'route');
   await expect(page).not.toHaveURL(/meet=/, { timeout: 20_000 });
   await expect(page.locator('#summary-end')).toHaveText('Ouchy');
   await expect(page.getByLabel('Autre départ')).toHaveCount(0);
@@ -116,7 +117,7 @@ test('taken back while the first search runs, it gives a plain trip', async ({ p
   const asked = page.waitForRequest('**/api/route**');
   await page.goto(MEET);
   await asked;
-  await page.click('#meet-off');
+  await choose(page, 'route');
   release();
   await loaded(page);
   await expect(page).not.toHaveURL(/meet=/);
@@ -126,7 +127,7 @@ test('taken back while the first search runs, it gives a plain trip', async ({ p
 test('from the empty app, it asks for the two starts', async ({ page }) => {
   await mockUpstreams(page);
   await page.goto('/');
-  await chooseMeet(page);
+  await choose(page, 'meet');
   await expect(page.locator('#inp-start')).toBeFocused();
   await page.click('#search-btn');
   await expect(page.getByText('Indiquez les deux points de départ.')).toBeVisible();
@@ -139,7 +140,7 @@ test('from the empty app, it asks for the two starts', async ({ page }) => {
 
   await page.goBack();
   await expect(page.locator('#results')).not.toHaveClass(/\bon\b/);
-  await expect(page.locator('#meet-off')).toBeHidden();
+  await expect(otherStart(page)).toHaveCount(0);
 });
 
 test('correcting one place keeps the meeting', async ({ page }) => {
@@ -148,7 +149,7 @@ test('correcting one place keeps the meeting', async ({ page }) => {
   await page.fill('#inp-start', 'Flon');
   await page.locator('.ac-dropdown:visible .ac-item').first().click();
   await expect(page.locator('#results')).not.toHaveClass(/\bon\b/);
-  await expect(page.locator('#meet-off')).toBeVisible();
+  await expect(otherStart(page)).toBeVisible();
   await page.click('#search-btn');
   await isMeeting(page);
 });
@@ -156,18 +157,18 @@ test('correcting one place keeps the meeting', async ({ page }) => {
 test('when the search fails, the trip comes back as it was', async ({ page }) => {
   const mocks = await open(page, TRIP);
   mocks.fail = true;
-  await chooseMeet(page);
+  await choose(page, 'meet');
   await expect(page.getByText('Impossible de calculer un itinéraire')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('#results')).toHaveClass(/\bon\b/);
   await expect(page).not.toHaveURL(/meet=/);
   await page.click('#form-summary');
-  await expect(page.locator('#meet-off')).toBeHidden();
+  await expect(otherStart(page)).toHaveCount(0);
   await expect(page.locator('#swap-btn')).toBeVisible();
 });
 
 test('after a stroll, only the other person\'s place is asked for', async ({ page }) => {
   await open(page, `/?from=${A.lat},${A.lng}&fromq=Gare&to=${A.lat},${A.lng}&toq=Gare&dt=2026-07-28T14:00&loop=20`);
-  await chooseMeet(page);
+  await choose(page, 'meet');
   await expect(page.locator('#inp-start')).toHaveValue('Gare');
   await expect(page.locator('#inp-end')).toHaveValue('');
   await expect(page.locator('#inp-end')).toBeFocused();
@@ -183,19 +184,12 @@ test('at night, the fairest spot, without sun figures', async ({ page }) => {
 });
 
 for (const lang of ['', 'de/', 'it/', 'rm/', 'en/']) {
-  test(`the menu and the chip fit a 320px screen on /${lang}`, async ({ page }) => {
+  test(`the menu fits a 320px screen on /${lang}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(`/${lang}`);
     await page.click('#actions-btn');
     const menu = await page.locator('#actions-menu').boundingBox();
     expect(menu.x).toBeGreaterThanOrEqual(0);
     expect(menu.x + menu.width).toBeLessThanOrEqual(320);
-    await page.click('#meet-btn');
-    const { gap, height } = await page.evaluate(() => {
-      const chip = document.getElementById('meet-off').getBoundingClientRect();
-      return { gap: chip.left - document.querySelector('#wrap-end .input-label').getBoundingClientRect().right, height: chip.height };
-    });
-    expect(gap).toBeGreaterThanOrEqual(4);
-    expect(height).toBeGreaterThanOrEqual(24);
   });
 }

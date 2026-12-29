@@ -7,15 +7,17 @@ import { tr } from '../lib/i18n.js';
 import { track } from '../lib/analytics.js';
 import { map, mapLoaded } from './mapApi';
 import { el, input, button } from './dom';
-import { state, urlHasSearch } from './state';
-import { field, applyPlace, clearField, resetFields, fieldStates, restoreFields, setMeet } from './fields';
+import { state, urlHasSearch, type Mode } from './state';
+import { field, applyPlace, emptyField, resetFields, fieldStates, restoreFields, setMode } from './fields';
 import { setDepartureNow, closeDepartPopover } from './departure';
 import { hideAppDescription, showOnboardingNote, hideOnboardingButton, type DemoEntry } from './intro';
 import { resetSunInfo } from './sunInfo';
 import { resetHourBadges } from './hourBadges';
-import { hideFormSummary } from './formSummary';
+import { hideFormSummary, openForm } from './formSummary';
 import { isAboutOpen, closeAbout } from './aboutDrawer';
 import { handleSearch, setSearchBusy } from './search';
+
+const searching = () => button('search-btn').disabled;
 
 // Shared link, or Forward onto a search entry. False without a complete
 // search in the URL; a partial one still fills what it has.
@@ -27,7 +29,7 @@ export async function restoreFromUrl(): Promise<boolean> {
   if (shared.start) applyPlace('start', shared.start);
   if (shared.end)   applyPlace('end', shared.end);
   if (shared.via)   applyPlace('via', shared.via);
-  setMeet(shared.meet && !shared.via);
+  setMode(shared.via ? 'route' : shared.meet ? 'meet' : shared.loop ? 'loop' : 'route');
   if (!shared.start || !shared.end) return false;
   // Links carry no country: resolve it so a Swiss link uses swisstopo.
   state.restoring = true;
@@ -48,7 +50,7 @@ export async function restoreFromUrl(): Promise<boolean> {
 // no reverse geocode.
 export function startOnboarding(via: DemoEntry = 'button') {
   track('onboarding', { via });
-  setMeet(false);
+  setMode('route');
   input('inp-date').value = ONBOARDING.date;
   input('inp-time').value = ONBOARDING.time;
   applyPlace('start', { ...ONBOARDING.start, label: tr('onboarding_from') }, { pan: false });
@@ -65,7 +67,7 @@ export function resetSearch() {
   // Out of the demo too: its note and date go, the button comes back.
   state.onboarding = false;
   state.loop = null;
-  setMeet(false);
+  setMode('route');
   hideAppDescription();
   showOnboardingNote(false);
   closeDepartPopover();
@@ -108,37 +110,51 @@ export function leaveOnboarding() {
 // the search goes, as the demo does. A point from the map starts a new trip,
 // and the other field goes too. A suggestion or a locate button corrects one
 // end: the other stays, pinned, and so does the time.
-export function leaveSearch({ keepOther }: { keepOther: boolean }) {
-  if (!state.shown) return;
+// `loading`: a search that has drawn nothing yet goes too.
+export function leaveSearch({ keepOther, loading = false }: { keepOther: boolean; loading?: boolean }) {
+  if (!state.shown && !(loading && (state.restoring || searching()))) return;
   const kept = keepOther
     ? { fields: fieldStates(), date: input('inp-date').value, time: input('inp-time').value }
     : null;
   const resolved = state.searchEnds;
-  const { meet } = state;
+  const { mode } = state;
   resetSearch();
-  setMeet(meet);
-  dropSearchEntry();
+  setMode(mode);
+  // A first search gets its entry with its first frame: maybe none yet.
+  if (urlHasSearch()) dropSearchEntry();
   if (!kept) return;
   restoreFields(kept.fields, resolved);
+  // It repeated the old start.
+  if (mode === 'loop') emptyField('end');
   input('inp-date').value = kept.date;
   input('inp-time').value = kept.time;
 }
 
-// "Meet halfway" in the header's menu: the trip on screen becomes one between
-// two people. Without two places yet, the form asks for them.
-export function startMeeting() {
+// A form chosen in the header's menu. Between a trip and a meeting the two
+// places stay, and a search on screen is run again as the other. A stroll has
+// one place: the search goes, its start stays.
+export function openMode(mode: Mode) {
   leaveOnboarding();
-  track('meet', { stage: 'clicked' });
-  // A loop's end repeats its start: the other person's place is still to give.
-  if (state.loop || (input('inp-start').value && input('inp-start').value === input('inp-end').value)) {
-    leaveSearch({ keepOther: true });
-    state.loop = null;
-    clearField('end');
+  // It explains the trip's form, to someone who has found the menu.
+  hideAppDescription();
+  if (mode === state.mode) {
+    openForm();
+    return;
   }
-  setMeet(true);
+  if (mode === 'meet') track('meet', { stage: 'clicked' });
+  const start = input('inp-start').value.trim();
+  // A loop's end repeats its start, stop or not: the other place is to be given.
+  const onePlace = [mode, state.mode].includes('loop') || !!state.loop || (!!start && start === input('inp-end').value.trim());
+  if (onePlace) {
+    leaveSearch({ keepOther: true, loading: true });
+    state.loop = null;
+    emptyField('end');
+  }
+  setMode(mode);
   const empty = (['inp-start', 'inp-end'] as const).find(id => !input(id).value.trim());
-  if (empty) input(empty).focus();
-  else handleSearch();
+  if (mode === 'meet' && empty) input(empty).focus();
+  else if (mode === 'meet' || (mode === 'route' && !empty && (state.shown || searching()))) handleSearch();
+  else openForm();
 }
 
 // Back peels one layer per press: the about panel, then the search. The
@@ -163,7 +179,7 @@ export function initNavigation() {
     if (!inUrl && state.shown) {
       // loading: a search runs (read before the reset frees the button) and
       // nothing is drawn yet.
-      const loading = button('search-btn').disabled && !el('results').classList.contains('on');
+      const loading = searching() && !el('results').classList.contains('on');
       track('back_reset', { loading });
       resetSearch();
     } else if (inUrl && !state.shown && !state.restoring) {

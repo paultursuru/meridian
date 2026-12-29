@@ -47,6 +47,12 @@ export function showFormSummary() {
   setFolded(true);
 }
 
+// The form itself, for whoever asks for it from the header's menu.
+export function openForm() {
+  if (panel().classList.contains('folded')) setFolded(false);
+  panel().focus({ preventScroll: true });
+}
+
 // Back to the empty app: the form open, no summary. Focus on either button
 // goes with it: it lands on the form itself, not on a field, which would
 // bring the phone's keyboard up.

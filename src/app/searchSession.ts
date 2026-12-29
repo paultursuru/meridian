@@ -18,7 +18,7 @@ import { track } from '../lib/analytics.js';
 import { map, selectRoute, reselectActiveRoute, activeRoute } from './mapApi';
 import { el, input } from './dom';
 import { state, urlHasSearch } from './state';
-import { restoreStop, setMeet } from './fields';
+import { restoreStop, setMode } from './fields';
 import { updateSunInfo, updateMapWeather } from './sunInfo';
 import { syncHourBadges } from './hourBadges';
 import { setDepartAdvice, clearDepartAdvice } from './departAdvice';
@@ -349,7 +349,8 @@ export function createSearchSession(ctx: SearchContext) {
     showOnboardingNote(demo);
     el('results').classList.add('on');
     if (scrubberShown) reshowScrubber();
-    setMeet(!!spots);
+    setMode(spots ? 'meet' : loop ? 'loop' : 'route');
+    if (loop) state.loop = loop;
     restoreStop(via);
     input('inp-date').value = dateValueInZone(currentInstant, destTz);
     input('inp-time').value = formatTimeInZone(currentInstant, destTz);

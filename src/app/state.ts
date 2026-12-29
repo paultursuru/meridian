@@ -4,6 +4,10 @@ import type { Place } from './dom';
 // The search whose routes are on screen, as the next one sees it.
 export type ShownSearch = { restore(): void };
 
+// What the form asks for: a trip from A to B, a stroll back to its start, or
+// two people meeting halfway (fields.ts setMode).
+export type Mode = 'route' | 'loop' | 'meet';
+
 type Point = { lat: number; lng: number };
 // bestAt: the sunniest and the shadiest route's scores at any instant, 0 to 1.
 export type DirectTrip = { start: Point; end: Point; bestAt(at: Date): { sunny: number; shady: number } };
@@ -22,8 +26,8 @@ export const state = {
   // another departure time search the loop again. Kept while a stop stands in
   // for the loop, which comes back when the stop goes.
   loop: null as number | null,
-  // The two fields are two people leaving to meet halfway (fields.ts setMeet).
-  meet: false,
+  // The form on screen. A loop with a stop shows as a trip, `loop` still set.
+  mode: 'route' as Mode,
   // The search entry under the app is ours, not a landed-on link: Back from
   // it stays in the app. Later searches replace it, so it holds until the URL
   // loses its search.

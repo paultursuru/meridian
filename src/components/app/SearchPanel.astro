@@ -5,6 +5,8 @@ import arrowIcon from '../../icons/arrow.svg?raw';
 import calendarClockIcon from '../../icons/calendar-clock.svg?raw';
 import chevronIcon from '../../icons/chevron-left.svg?raw';
 
+const LOOP_MINUTES = [10, 20, 30];
+
 interface Props {
   lang: Lang;
 }
@@ -38,6 +40,15 @@ const noteArrowIcon = arrowIcon.replaceAll('meridianArrowGradient', 'meridianArr
     <!-- Hidden until a stop is asked for (fields.ts). -->
     <PlaceInput lang={lang} role="via" />
     <PlaceInput lang={lang} role="end" />
+  </div>
+  <!-- The stroll's form: these in place of the end and the departure (loopForm.ts). -->
+  <div id="loop-options" role="group" aria-labelledby="loop-title">
+    <span id="loop-title" class="input-label">{t.loop_btn}</span>
+    <div class="loop-minutes">
+      {LOOP_MINUTES.map(min => (
+        <button type="button" data-minutes={min}>{t.loop_option.replace('{min}', String(min))}</button>
+      ))}
+    </div>
   </div>
   <div class="depart-row">
     <div class="split-btn">

@@ -75,7 +75,7 @@ test('a meeting tells the sun at the spot and the gap between the two walks', as
   await page.goto(TRIP);
   await searched(page);
   await page.click('#actions-btn');
-  await page.click('#meet-btn');
+  await page.click('[data-mode="meet"]');
   const event = await shown(page, 'meet');
   expect(event).toMatchObject({ gap: expect.any(Number), sun: expect.any(Number), shade: expect.any(Number) });
   expect(await page.evaluate(() => window.__events.filter(e => e.name === 'meet').map(e => e.stage))).toEqual(['clicked', 'shown']);
