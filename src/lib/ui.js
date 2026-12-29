@@ -115,16 +115,18 @@ export function initTabs(onTabChange) {
 let syncLayout = () => {};
 let mapInsetTop = 0;
 
-// The map's top edge moves with whatever sits above it: the install banner,
-// the search form folding onto its line, that line wrapping. It keeps
-// --map-top honest for the side panel, which docks there, and calls
-// onTopMoved(prevTop) for Leaflet, which only watches the window.
+// The search panel floats over the map, and its bottom edge moves: a stop
+// added, the form folding onto its line, the install banner above it.
+// --map-top is that edge. The side panel docks its results there.
 //
-// On phones the map runs under the header and the search panel instead, which
-// float over it (main.css): its edge stays at the top of the screen, and what
-// moves is the panel's bottom edge. --map-top is the top of the part of the
-// map left in view either way, and --map-inset-top how far that is below the
-// map's own edge, for what sits inside the map: its controls, the sun badge.
+// Under the drawer layout the map runs under the header too, and
+// --map-inset-top is how far the panel reaches below the map's own edge, for
+// what sits inside the map: its controls, the sun badge. In the side panel's
+// column the form is beside them: 0.
+//
+// The map's own top edge still moves with the install banner in the side
+// panel layout: onTopMoved(prevTop) is for Leaflet, which only watches the
+// window.
 export function initLayout(onTopMoved) {
   const map = document.getElementById('map');
   if (!map) return;
@@ -139,14 +141,14 @@ export function initLayout(onTopMoved) {
     const prevTop = top;
     top = map.getBoundingClientRect().top;
     const inView = Math.max(top, panel?.getBoundingClientRect().bottom ?? top);
-    mapInsetTop = inView - top;
+    mapInsetTop = sidePanel() ? 0 : inView - top;
     document.documentElement.style.setProperty('--map-top', `${inView}px`);
     document.documentElement.style.setProperty('--map-inset-top', `${mapInsetTop}px`);
     if (top !== prevTop) onTopMoved(prevTop);
   };
   syncLayout();
-  // #map, the flex:1 item of the column, resizes with the chrome above it. On
-  // phones it doesn't, so the floating chrome is watched too.
+  // The map resizes with the banner in the side panel layout only: the
+  // floating chrome is watched too.
   if (typeof ResizeObserver === 'function') {
     const observer = new ResizeObserver(syncLayout);
     for (const id of ['map', 'header', 'install-banner', 'search-panel']) {
@@ -176,7 +178,7 @@ export function syncMapTop() {
 }
 
 // How far down into the map the chrome floating over it reaches (see
-// initLayout): the header and the search panel on phones, 0 elsewhere.
+// initLayout): the header and the search panel, or 0 beside the side panel.
 export function mapInsetTopPx() {
   return mapInsetTop;
 }
@@ -514,14 +516,13 @@ function drawerPeekPx(drawer) {
 const SCRUBBER_HEIGHT = 34;
 
 // Side-panel layout only: breathing room under the fitted route, and the
-// panel width to fall back on if the CSS variable can't be read.
-// Kept in sync with --side-panel-w in main.css.
+// column's reach (--side-panel-w in main.css) if it can't be measured.
 const SIDE_PANEL_MAP_PAD = 40;
 // The badges over the mobile scrubber (hourBadges.ts): 40 px and their gap.
 // Kept clear even before the forecast lands and shows one, so the route is
 // framed once.
 const HOUR_BADGES_ROW = 48;
-const SIDE_PANEL_FALLBACK_W = 380;
+const SIDE_PANEL_FALLBACK_W = 392;
 
 // How much of the map's bottom edge is covered by chrome: the drawer's peek
 // plus the scrubber floating above it. map.js keeps the fitted route clear of
@@ -542,23 +543,20 @@ export function bottomOverlayPx() {
 export function topOverlayPx() {
   const stack = document.getElementById('depart-overlays');
   const map = document.getElementById('map');
-  if (!stack || !map) return 0;
+  // In the side panel it opens inside the column, off the map.
+  if (!stack || !map || sidePanel()) return 0;
   const box = stack.getBoundingClientRect();
   if (!box.height) return 0;
   return Math.max(0, box.bottom - map.getBoundingClientRect().top);
 }
 
-// Map pixels covered on the left, i.e. the side panel's width or nothing.
-// Read from the CSS variable rather than measured: displayRoutes fits the
-// route before showResults slides the panel in, so at that moment the element
-// is still off-screen and its own box would be the wrong thing to trust.
+// Map pixels covered on the left, i.e. the side panel's column or nothing.
+// Measured on the form, which heads the column and never leaves it: the
+// results are still off screen when displayRoutes fits the route.
 export function leftOverlayPx() {
   if (!sidePanel()) return 0;
-  // Folded away: the map has the whole window back, so the next fit should use
-  // it (renderAt re-fits on every scrub tick, so this catches up on its own).
-  if (document.getElementById('results')?.classList.contains('collapsed')) return 0;
-  const w = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--side-panel-w'));
-  return w || SIDE_PANEL_FALLBACK_W;
+  const form = document.getElementById('search-panel');
+  return form ? form.getBoundingClientRect().right : SIDE_PANEL_FALLBACK_W;
 }
 
 // Keeps the scrubber docked to the drawer's actual visible top edge. The

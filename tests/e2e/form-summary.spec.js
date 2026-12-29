@@ -247,10 +247,19 @@ test('the demo keeps the form open: its note points at the fields', async ({ pag
   await expect(page.locator('#form-fold')).toBeHidden();
 });
 
-test('a wide screen keeps its one-row form', async ({ page }) => {
+test('beside the map, the form stays open over the results', async ({ page }) => {
   await openLink(page, DESKTOP);
   await expect(page.locator('#inp-start')).toBeVisible();
   await expect(page.locator('#search-btn')).toBeVisible();
   await expect(page.locator('#form-summary')).toBeHidden();
   await expect(page.locator('#form-fold')).toBeHidden();
+});
+
+test('beside the map in a low window, the form folds to leave room for the results', async ({ page }) => {
+  await openLink(page, { width: 932, height: 430 });
+  await expect(page.locator('#form-summary')).toBeVisible();
+  await expect(page.locator('#inp-start')).toBeHidden();
+  await page.click('#form-summary');
+  await expect(page.locator('#inp-start')).toBeVisible();
+  await expect(page.locator('#form-fold')).toBeVisible();
 });

@@ -1,7 +1,7 @@
 import { test, expect, transitionsDone } from './fixtures';
 
-// From 900px up the results dock as a side panel to the left of the map
-// instead of stretching the bottom sheet across the window. What these pin is
+// From 900px up the search and the results make a column over the left of the
+// map instead of stretching the bottom sheet across the window. What these pin is
 // the part that is easy to break from either side of the breakpoint — both
 // routes visible at once without tabs, and nothing (route or scrubber) left
 // underneath the panel.
@@ -57,7 +57,7 @@ test('both routes are on screen at once, with no tabs to alternate between', asy
   await expect(page.locator('#shady-dist')).toBeVisible();
 });
 
-test('the panel is docked to the left of the map, not stretched across it', async ({ page }) => {
+test('the results are docked under the search, in a column on the left of the map', async ({ page }) => {
   await search(page, DESKTOP);
 
   const box = await page.evaluate(() => {
@@ -65,16 +65,18 @@ test('the panel is docked to the left of the map, not stretched across it', asyn
       const b = document.querySelector(sel).getBoundingClientRect();
       return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, width: b.width };
     };
-    return { panel: r('#results'), map: r('#map'), scrubber: r('#time-scrubber') };
+    return { form: r('#search-panel'), panel: r('#results'), map: r('#map'), scrubber: r('#time-scrubber') };
   });
 
-  expect(box.panel.left).toBe(0);
+  expect(box.panel.left).toBe(box.form.left);
+  expect(box.panel.width).toBe(box.form.width);
   expect(box.panel.width).toBeLessThanOrEqual(420);
-  // Flush with the map's own top edge, not a rounded approximation of it:
-  // offsetTop rounds and left a hairline of map showing through above the
-  // panel, which is why ui.js measures with getBoundingClientRect.
-  expect(Math.abs(box.panel.top - box.map.top)).toBeLessThanOrEqual(0.5);
-  expect(box.panel.bottom).toBeGreaterThanOrEqual(box.map.bottom - 1);
+  expect(box.panel.top - box.form.bottom).toBeCloseTo(8, 0);
+  expect(box.panel.bottom).toBeLessThanOrEqual(box.map.bottom);
+  expect(box.map.bottom - box.panel.bottom).toBeLessThanOrEqual(12.5);
+  // The map runs under the column.
+  expect(box.map.left).toBe(0);
+  expect(box.map.top).toBeLessThan(box.form.top);
   // The scrubber sits inside the panel instead of spanning the window.
   expect(box.scrubber.right).toBeLessThanOrEqual(box.panel.right);
   expect(box.scrubber.bottom).toBeLessThanOrEqual(box.panel.bottom);
@@ -95,6 +97,48 @@ test('the fitted route stays clear of the panel', async ({ page }) => {
   });
 
   expect(box.routeLeft).toBeGreaterThanOrEqual(box.panelRight);
+});
+
+test('both cards fit above the scrubber in a window 800px high', async ({ page }) => {
+  await search(page, DESKTOP);
+  const card = await page.locator('#tab-shady').boundingBox();
+  const scrubber = await page.locator('#time-scrubber').boundingBox();
+  expect(card.y + card.height).toBeLessThanOrEqual(scrubber.y);
+});
+
+test('a stop added to the form pushes the results down', async ({ page }) => {
+  await search(page, DESKTOP);
+  const before = await page.locator('#results').boundingBox();
+  await page.click('#add-via');
+  await expect.poll(async () => (await page.locator('#results').boundingBox()).y).toBeGreaterThan(before.y + 50);
+  const form = await page.locator('#search-panel').boundingBox();
+  const after = await page.locator('#results').boundingBox();
+  expect(after.y - (form.y + form.height)).toBeCloseTo(8, 0);
+  expect(after.y + after.height).toBeCloseTo(before.y + before.height, 0);
+});
+
+test('the date fields open in the form, above the results', async ({ page }) => {
+  await search(page, DESKTOP);
+  await page.click('#depart-toggle');
+  await expect(page.locator('#depart-confirm')).toBeVisible();
+  await expect.poll(async () => {
+    const pop = await page.locator('#depart-popover').boundingBox();
+    return (await page.locator('#results').boundingBox()).y - (pop.y + pop.height);
+  }).toBeGreaterThan(0);
+});
+
+test('the column starts at 900px, and the drawer layout goes up to it', async ({ page }) => {
+  const box = async (width) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    return page.locator('#search-panel').boundingBox();
+  };
+  expect((await box(899)).width).toBeGreaterThan(850);
+  expect((await box(900)).width).toBe(380);
+  // The intro and the zoom buttons keep clear of it.
+  for (const id of ['#app-description', '.leaflet-control-zoom']) {
+    expect((await page.locator(id).boundingBox()).x, id).toBeGreaterThanOrEqual(392);
+  }
 });
 
 test('clicking a card selects that route', async ({ page }) => {
@@ -162,7 +206,7 @@ test('the overcast note heads the panel, every other note sits under the route c
   expect([...tops.notes].sort((a, b) => a - b)).toEqual(tops.notes);
 });
 
-test('the panel folds away and comes back', async ({ page }) => {
+test('the results fold away and come back, and the search stays', async ({ page }) => {
   await search(page, DESKTOP);
 
   await page.click('#panel-toggle');
@@ -177,6 +221,7 @@ test('the panel folds away and comes back', async ({ page }) => {
   expect(box.scrubber).toBeLessThanOrEqual(1);
   expect(box.toggle).toBeLessThanOrEqual(1);
   await expect(page.locator('#panel-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#inp-start')).toBeVisible();
 
   await page.click('#panel-toggle');
   await transitionsDone(page);

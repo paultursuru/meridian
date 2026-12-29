@@ -27,9 +27,9 @@ async function ready(page) {
   await page.click('#app-description-close');
 }
 
-// Clicks the map at an offset from its own top-left, away from the Leaflet
-// controls and the sun badge.
-async function clickMap(page, dx = 420, dy = 260) {
+// Clicks the map at an offset from its own top-left, away from the search,
+// the Leaflet controls and the sun badge.
+async function clickMap(page, dx = 640, dy = 260) {
   const box = await page.locator('#map').boundingBox();
   await page.mouse.click(box.x + dx, box.y + dy);
 }
@@ -57,6 +57,14 @@ test('picking a start from the map fills the field and drops a pin', async ({ pa
   // reached it — that is what routes a Swiss search to swissBUILDINGS3D.
   await expect(page.locator('.leaflet-marker-icon')).toHaveCount(1);
   expect(await page.evaluate(() => document.getElementById('inp-start').value)).not.toBe('');
+});
+
+test('beside the search column, the menu opens clear of it', async ({ page }) => {
+  await mockGeo(page);
+  await ready(page);
+  await clickMap(page, 400, 300);
+  const form = await page.locator('#search-panel').boundingBox();
+  await expect.poll(async () => (await page.locator('.pick-popup').boundingBox()).x).toBeGreaterThanOrEqual(form.x + form.width);
 });
 
 test('the map does not move under the picked point', async ({ page }) => {
@@ -91,11 +99,11 @@ test('a whole search can be set up without typing anything', async ({ page }) =>
 
   await expect(page.locator('.input-wrap.has-value')).toHaveCount(0);
 
-  await clickMap(page, 380, 220);
+  await clickMap(page, 600, 220);
   await page.click('.pick-btn[data-role="start"]');
   await expect(page.locator('#inp-start')).not.toHaveValue('');
 
-  await clickMap(page, 560, 380);
+  await clickMap(page, 780, 380);
   await page.click('.pick-btn[data-role="end"]');
   await expect(page.locator('#inp-end')).not.toHaveValue('');
 

@@ -51,7 +51,7 @@ test('a gesture on the map brings the vector basemap in, and the tiles go', asyn
   await expect(page.locator('#map-splash')).toHaveClass(/hidden/, { timeout: 20_000 });
   await expect(canvas(page)).toHaveCount(0);
 
-  await page.locator('#map').click({ position: { x: 30, y: 30 } });
+  await page.locator('#map').click({ position: { x: 640, y: 500 } });
 
   await expect(canvas(page)).toHaveCount(1, { timeout: 20_000 });
   // Dropped once the vector map has drawn over them.

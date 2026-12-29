@@ -72,7 +72,7 @@ const glCanvas = (page) => page.locator('#map canvas');
 
 // The first gesture on the map is what brings MapLibre in.
 async function loadVectorMap(page) {
-  await page.locator('#map').click({ position: { x: 30, y: 30 } });
+  await page.locator('#map').click({ position: { x: 640, y: 500 } });
   await expect(glCanvas(page)).toHaveCount(1, { timeout: 20_000 });
 }
 
