@@ -14,6 +14,10 @@ describe('frTypo', () => {
     expect(frTypo('Au bord du lac : le quai')).toBe(`Au bord du lac${NB}: le quai`);
   });
 
+  it('keeps the quote marks with the words inside', () => {
+    expect(frTypo('Une autre, « Comment ça marche ? », explique')).toBe(`Une autre, «${NB}Comment ça marche${NB}?${NB}», explique`);
+  });
+
   it('leaves words that only start like a unit alone', () => {
     expect(frTypo('3 maisons, 2 heures')).toBe('3 maisons, 2 heures');
   });

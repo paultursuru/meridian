@@ -16,7 +16,8 @@ const links = [
   { href: langPath(lang, 'privacy'), label: t.about_privacy },
   // The content pages exist in French only, except the ski page, also in English.
   ...(lang === 'fr'
-    ? [{ href: '/comment-ca-marche/', label: 'Comment ça marche ?' }, ...cityLinks, { href: '/ski/', label: 'Ski au soleil' }]
+    ? [{ href: '/comment-ca-marche/', label: 'Comment ça marche ?' }, ...cityLinks, { href: '/ski/', label: 'Ski au soleil' },
+        { href: '/nouveautes/', label: 'Nouveautés' }]
     : []),
   ...(lang === 'en' ? [{ href: '/en/ski/', label: 'Skiing in the sun' }] : []),
 ];

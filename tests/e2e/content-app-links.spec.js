@@ -16,6 +16,7 @@ const LINKS = [
   ['/lausanne/', '.content-nav .open-app', 'nav'],
   ['/geneve/', '.route-link', 'route'],
   ['/comment-ca-marche/', '.content-nav .wordmark', 'logo'],
+  ['/nouveautes/', '#rendez-vous [data-app-link]', 'rendez-vous'],
 ];
 
 for (const [path, selector, link] of LINKS) {
